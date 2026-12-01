@@ -1,69 +1,87 @@
-import Image from "next/image";
+﻿import Image from "next/image";
+import Link from "next/link";
+import OrganizationLinks from "./components/organization-links";
+import Icon from "./components/ui-icon";
+
+const sections = [
+  { href: "#thong-bao", icon: "bell", tone: "red", title: "Thông báo", text: "Cập nhật tin tức và lịch hoạt động của khu phố." },
+  { href: "#thu-tuc", icon: "file", tone: "gold", title: "Hướng dẫn thủ tục", text: "Tìm hiểu cách chuẩn bị và nộp hồ sơ hành chính." },
+  { href: "#doan-the", icon: "people", tone: "green", title: "Đoàn thể", text: "Tìm hiểu các tổ chức và hoạt động cộng đồng." },
+  { href: "/phan-anh", icon: "chat", tone: "blue", title: "Phản ánh", text: "Xem cách liên hệ để phản ánh hoặc góp ý." },
+] as const;
+
+const procedures = [
+  { title: "Cư trú và tạm trú", text: "Kiểm tra thành phần hồ sơ và hình thức nộp tại cơ quan công an có thẩm quyền hoặc trên cổng dịch vụ công." },
+  { title: "Hộ tịch và chứng thực", text: "Tra cứu thủ tục tương ứng theo địa bàn để biết giấy tờ cần chuẩn bị, cơ quan tiếp nhận và thời hạn giải quyết." },
+  { title: "Theo dõi hồ sơ", text: "Giữ mã hồ sơ trên giấy tiếp nhận hoặc thông báo điện tử. Dùng mã này để tra cứu tại nơi đã nộp hồ sơ." },
+];
 
 export default function Home() {
   return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert h-5 w-[100px]"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the{" "}
-            <code className="rounded bg-black/[.06] px-1.5 py-0.5 font-mono text-[0.9em] dark:bg-white/[.08]">
-              page.tsx
-            </code>{" "}
-            file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
+    <>
+      <section className="hero" aria-labelledby="hero-title">
+        <div className="container hero-inner">
+          <div className="hero-copy">
+            <p className="hero-kicker">Cổng thông tin khu phố</p>
+            <h1 id="hero-title">Khu phố 34</h1>
+            <p className="hero-location">Phường Thủ Đức</p>
+            <p className="hero-description">Theo dõi thông báo, tìm hiểu thủ tục hành chính và kết nối với cộng đồng khu phố.</p>
+            <div className="hero-actions">
+              <a className="button button-primary" href="#thong-bao"><Icon name="bell" /> Xem thông báo</a>
+              <a className="button button-secondary" href="#thu-tuc">Hướng dẫn thủ tục</a>
+            </div>
+          </div>
+          <div className="hero-emblem" aria-hidden="true">
+            <div className="emblem-ring">
+              <Image src="/logo.png" width={250} height={250} alt="" sizes="(max-width: 42rem) 130px, (max-width: 64rem) 200px, 250px" />
+            </div>
+          </div>
         </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert h-[14px] w-4"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={14}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
+      </section>
+
+      <div className="container content">
+        <section aria-labelledby="quick-title">
+          <h2 className="section-title" id="quick-title">Truy cập nhanh</h2>
+          <div className="quick-grid">
+            {sections.map(({ href, icon, tone, title, text }) => (
+              <Link className="quick-card" href={href} key={href}>
+                <span className={`icon-tile ${tone}`}><Icon name={icon} /></span>
+                <h3>{title}</h3>
+                <p>{text}</p>
+              </Link>
+            ))}
+          </div>
+        </section>
+
+        <div className="information-grid">
+          <section id="thong-bao" aria-labelledby="notice-title">
+            <h2 className="section-title" id="notice-title">Thông báo khu phố</h2>
+            <div className="panel notice-panel">
+              <span className="icon-tile red"><Icon name="bell" /></span>
+              <div>
+                <h3>Chưa có thông báo</h3>
+                <p>Thông báo và lịch hoạt động được đăng tải sẽ xuất hiện tại đây.</p>
+              </div>
+            </div>
+          </section>
+          <section id="thu-tuc" aria-labelledby="procedure-title">
+            <h2 className="section-title" id="procedure-title">Hướng dẫn thủ tục</h2>
+            <div className="panel procedure-panel">
+              {procedures.map(({ title, text }) => (
+                <details key={title}>
+                  <summary>{title}<Icon name="plus" /></summary>
+                  <p>{text}</p>
+                </details>
+              ))}
+            </div>
+          </section>
         </div>
-      </main>
-    </div>
+
+        <section id="doan-the" aria-labelledby="organization-title">
+          <h2 className="section-title" id="organization-title">Đoàn thể khu phố</h2>
+          <OrganizationLinks />
+        </section>
+      </div>
+    </>
   );
 }

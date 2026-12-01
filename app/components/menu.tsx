@@ -1,0 +1,95 @@
+"use client";
+
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { useRef, useState } from "react";
+import { organizations } from "../organizations";
+import ThemeToggle from "./theme-toggle";
+import Icon from "./ui-icon";
+
+const links = [
+  ["/", "Trang chủ"],
+  ["/gioi-thieu", "Giới thiệu"],
+  ["/phan-anh", "Phản ánh"],
+];
+
+export default function Menu() {
+  const pathname = usePathname();
+  const [open, setOpen] = useState(false);
+  const toggleRef = useRef<HTMLButtonElement>(null);
+  const newsRef = useRef<HTMLDetailsElement>(null);
+  const newsToggleRef = useRef<HTMLElement>(null);
+
+  function closeNavigation() {
+    setOpen(false);
+    if (newsRef.current) newsRef.current.open = false;
+  }
+
+  return (
+    <div
+      className="header-navigation"
+      onKeyDown={(event) => {
+        if (event.key !== "Escape") return;
+        if (newsRef.current?.open) {
+          newsRef.current.open = false;
+          newsToggleRef.current?.focus();
+        } else if (open) {
+          closeNavigation();
+          toggleRef.current?.focus();
+        }
+      }}
+    >
+      <button
+        ref={toggleRef}
+        className="menu-toggle"
+        type="button"
+        aria-expanded={open}
+        aria-controls="site-navigation"
+        aria-label={open ? "Đóng menu" : "Mở menu"}
+        onClick={() => {
+          if (open) closeNavigation();
+          else setOpen(true);
+        }}
+      >
+        <Icon name={open ? "close" : "menu"} />
+      </button>
+      <nav
+        id="site-navigation"
+        className="site-nav"
+        aria-label="Điều hướng chính"
+        data-open={open}
+      >
+        {links.map(([href, label]) => (
+          <Link key={href} href={href} aria-current={pathname === href ? "page" : undefined} onNavigate={closeNavigation}>{label}</Link>
+        ))}
+        <details
+          className="news-menu"
+          ref={newsRef}
+          onBlur={(event) => {
+            if (event.relatedTarget && !event.currentTarget.contains(event.relatedTarget)) {
+              event.currentTarget.open = false;
+            }
+          }}
+        >
+          <summary ref={newsToggleRef}>Tin tức <Icon name="chevron" /></summary>
+          <ul className="news-menu-list">
+            {organizations.map(({ slug, name }) => (
+              <li key={slug}>
+                <Link href={`/tin-tuc/${slug}`} onNavigate={closeNavigation}>{name}</Link>
+              </li>
+            ))}
+          </ul>
+        </details>
+      </nav>
+      <ThemeToggle />
+      <Link
+        className="notification-link"
+        href="/#thong-bao"
+        aria-label="Thông báo"
+        onNavigate={closeNavigation}
+      >
+        <Icon name="bell" />
+      </Link>
+    </div>
+  );
+}
