@@ -186,13 +186,16 @@ export function newsCategoryHref(slug: string): string {
   return "/tin-tuc/" + encodeURIComponent(slug);
 }
 
-export function newsImageSrc(value: string | null): string | null {
+export function newsImageSrc(
+  value: string | null,
+  uploadBase = "/api/public/news/images/",
+): string | null {
   const src = value?.trim();
   if (!src || /[\s\\\p{Cc}]/u.test(src)) return null;
   if (src.startsWith("/uploads/post-images/")) {
     const filename = src.slice("/uploads/post-images/".length);
     return /^[\da-f-]+\.(?:png|webp)$/.test(filename)
-      ? "/api/public/news/images/" + filename
+      ? uploadBase + filename
       : null;
   }
   if (src.startsWith("/") && !src.startsWith("//")) return src;

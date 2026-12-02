@@ -21,11 +21,12 @@ const nextConfig: NextConfig = {
       { source: "/api/public/resolutions/:path*", destination: apiOrigin + "/public/resolutions/:path*" },
       { source: "/api/public/feedbacks", destination: apiOrigin + "/public/feedbacks" },
       { source: "/api/public/feedbacks/:path*", destination: apiOrigin + "/public/feedbacks/:path*" },
+      { source: "/api/public/popup-notifications/:path*", destination: apiOrigin + "/public/popup-notifications/:path*" },
       { source: "/api/admin/post-images/:filename", destination: apiOrigin + "/uploads/post-images/:filename" },
       { source: "/api/admin/resolution-files/:filename", destination: apiOrigin + "/uploads/resolutions/:filename" },
       { source: "/api/admin/notifications", destination: apiOrigin + "/admin/notifications" },
       { source: "/api/admin/dashboard", destination: apiOrigin + "/admin/dashboard" },
-      ...["users", "categories", "posts", "feedbacks", "resolutions", "banners"].map((resource) => ({
+      ...["users", "categories", "posts", "feedbacks", "resolutions", "banners", "popup-notifications"].map((resource) => ({
         source: "/api/admin/" + resource + "/:path*",
         destination: apiOrigin + "/" + resource + "/:path*",
       })),

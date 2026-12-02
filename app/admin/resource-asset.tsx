@@ -42,6 +42,7 @@ export default function ResourceAsset({
   const [removed, setRemoved] = useState(false);
   const [error, setError] = useState("");
   const pdf = asset.kind === "pdf";
+  const imageLabel = asset.field === "logoUrl" ? "logo" : "ảnh";
   const limit = pdf ? 10 : 2;
 
   useEffect(
@@ -112,7 +113,7 @@ export default function ResourceAsset({
               className={forms.secondary}
               onClick={() => setRemoved(!removed)}
             >
-              {removed ? "Giữ logo hiện tại" : "Gỡ logo"}
+              {removed ? `Giữ ${imageLabel} hiện tại` : `Gỡ ${imageLabel}`}
             </button>
           )}
         </div>
@@ -121,7 +122,7 @@ export default function ResourceAsset({
         {pdf && !selected && value && (
           <p className={forms.muted}>Đang dùng tệp PDF hiện tại.</p>
         )}
-        {removed && <p className={forms.muted}>Logo sẽ được gỡ khi lưu.</p>}
+        {removed && <p className={forms.muted}>Tệp hiện tại sẽ được gỡ khi lưu.</p>}
         {error && (
           <p role="alert" className={forms.error}>
             {error}

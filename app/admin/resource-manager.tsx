@@ -23,6 +23,12 @@ const dateInputFormat = new Intl.DateTimeFormat("sv-SE", {
   day: "2-digit",
   timeZone: "Asia/Ho_Chi_Minh",
 });
+const dateTimeInputFormat = new Intl.DateTimeFormat("sv-SE", {
+  dateStyle: "short",
+  timeStyle: "short",
+  timeZone: "Asia/Ho_Chi_Minh",
+  hourCycle: "h23",
+});
 
 function fieldValue(field: Field, row: Row | null) {
   if (field.type === "password") return "";
@@ -32,6 +38,10 @@ function fieldValue(field: Field, row: Row | null) {
   if (field.type === "date") {
     const timestamp = typeof value === "string" ? Date.parse(value) : NaN;
     return Number.isFinite(timestamp) ? dateInputFormat.format(timestamp) : "";
+  }
+  if (field.type === "datetime-local") {
+    const timestamp = typeof value === "string" ? Date.parse(value) : NaN;
+    return Number.isFinite(timestamp) ? dateTimeInputFormat.format(timestamp).replace(" ", "T") : "";
   }
   return Array.isArray(value) ? value.join("\n") : String(value);
 }
@@ -47,7 +57,10 @@ function buildBody(
     const value = field.type === "password" ? raw : raw.trim();
     if (original && value === fieldValue(field, original)) continue;
     if (value) {
-      body[field.name] = field.type === "number" ? Number(value) : value;
+      body[field.name] =
+        field.type === "number" ? Number(value)
+          : field.type === "datetime-local" ? value + "+07:00"
+          : value;
     } else if (original && field.nullable) {
       body[field.name] = null;
     }
@@ -106,6 +119,7 @@ function displayValue(key: string, row: Row, fields: readonly Field[]) {
   const options = field?.options;
   if (options)
     return options.find(([id]) => id === value)?.[1] ?? String(value);
+  if (field?.type === "datetime-local") return fieldValue(field, row).replace("T", " ");
   if (
     (key === "publishedAt" || key === "issuedAt") &&
     typeof value === "string"
@@ -176,6 +190,13 @@ export default function ResourceManager({
         });
       } else {
         const body = buildBody(data, resource.fields, editor ?? null);
+        if (path === "popup-notifications" && ("startAt" in body || "endAt" in body)) {
+          body.startAt ??= editor?.startAt ?? null;
+          if (!("endAt" in body)) body.endAt = editor?.endAt ?? null;
+          if (body.endAt && Date.parse(String(body.endAt)) <= Date.parse(String(body.startAt))) {
+            throw new Error("Thời gian kết thúc phải sau thời gian bắt đầu.");
+          }
+        }
         if (resource.asset) {
           const file = data.get("file");
           const hasFile = file instanceof File && file.size > 0;
