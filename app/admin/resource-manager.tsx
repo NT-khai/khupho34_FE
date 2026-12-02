@@ -15,11 +15,22 @@ import { useAdminList, type AdminPage } from "./use-admin-list";
 type RecordValue = string | number | string[] | null;
 export type Row = { id: string } & Record<string, RecordValue>;
 
+const dateInputFormat = new Intl.DateTimeFormat("sv-SE", {
+  year: "numeric",
+  month: "2-digit",
+  day: "2-digit",
+  timeZone: "Asia/Ho_Chi_Minh",
+});
+
 function fieldValue(field: Field, row: Row | null) {
   if (field.type === "password") return "";
   const value = row?.[field.name];
   if (value === undefined || value === null)
     return row ? "" : (field.initial ?? "");
+  if (field.type === "date") {
+    const timestamp = typeof value === "string" ? Date.parse(value) : NaN;
+    return Number.isFinite(timestamp) ? dateInputFormat.format(timestamp) : "";
+  }
   return Array.isArray(value) ? value.join("\n") : String(value);
 }
 
@@ -51,11 +62,7 @@ function EditorField({ field, row }: { field: Field; row: Row | null }) {
       {field.label}
       {options ? (
         <select name={field.name} defaultValue={value} required={required}>
-          <option value="">
-            {field.name === "authorId" && !row
-              ? "Admin đang đăng nhập"
-              : "— Chọn —"}
-          </option>
+          <option value="">— Chọn —</option>
           {value && !options.some(([key]) => key === value) && (
             <option value={value}>{value}</option>
           )}

@@ -1,7 +1,7 @@
 export type Field = {
   name: string;
   label: string;
-  type?: "text" | "email" | "password" | "tel" | "number" | "textarea";
+  type?: "text" | "email" | "password" | "tel" | "number" | "date" | "textarea";
   required?: boolean;
   nullable?: boolean;
   max?: number;
@@ -116,7 +116,7 @@ export const resources = {
     ],
     fields: [
       { name: "title", label: "Tiêu đề", required: true, max: 255 },
-      { name: "issuedAt", label: "Ngày ban hành (YYYY-MM-DD hoặc ISO 8601)" },
+      { name: "issuedAt", label: "Ngày ban hành", type: "date" },
     ],
   },
   banners: {

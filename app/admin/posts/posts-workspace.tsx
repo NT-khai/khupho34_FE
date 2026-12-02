@@ -1,13 +1,13 @@
 "use client";
 
 import Image from "next/image";
-import Link from "next/link";
-import { useState } from "react";
+import { useContext, useState } from "react";
 import Icon from "@/app/components/ui-icon";
 import { showToast } from "@/app/components/toast";
 import forms from "@/app/components/forms.module.css";
 import { adminRequest } from "../admin-request";
 import AdminPagination from "../admin-pagination";
+import { AdminSessionContext } from "../admin-shell";
 import { useAdminList, type AdminPage } from "../use-admin-list";
 import PostEditor from "./post-editor";
 import {
@@ -24,8 +24,9 @@ const dateFormat = new Intl.DateTimeFormat("vi-VN", {
 });
 
 export default function PostsWorkspace() {
+  const session = useContext(AdminSessionContext);
   const [page, setPage] = useState(1);
-  const [editor, setEditor] = useState<Post | null>();
+  const [editor, setEditor] = useState<{ post: Post; authors: Author[] } | null>();
   const [removing, setRemoving] = useState<Post>();
   const [busy, setBusy] = useState(false);
   const [query, setQuery] = useState("");
@@ -45,22 +46,18 @@ export default function PostsWorkspace() {
     reloadOptions,
     "Không tải được danh mục.",
   );
-  const authors = useAdminList<Author[]>(
-    "users",
-    reloadOptions,
-    "Không tải được danh sách tác giả.",
-  );
-  const error = posts.error ?? categories.error ?? authors.error;
-  const optionsReady = !!categories.data && !!authors.data;
+  const error = posts.error ?? categories.error;
+  const optionsReady = !!categories.data;
   const pagination = posts.data;
 
   if (editor !== undefined) {
     return (
       <PostEditor
-        key={editor?.id ?? "new"}
-        post={editor}
+        key={editor?.post.id ?? "new"}
+        post={editor?.post ?? null}
         categories={categories.data ?? []}
-        authors={authors.data ?? []}
+        authors={editor?.authors ?? []}
+        currentAuthor={session?.full_name}
         cancel={() => setEditor(undefined)}
         saved={() => {
           if (editor === null) {
@@ -82,8 +79,15 @@ export default function PostsWorkspace() {
   async function edit(post: Post) {
     setBusy(true);
     try {
-      const response = await adminRequest("posts/" + post.id);
-      setEditor((await response.json()) as Post);
+      const [postResponse, authorsResponse] = await Promise.all([
+        adminRequest("posts/" + post.id),
+        adminRequest("users"),
+      ]);
+      const [postDetails, authors] = await Promise.all([
+        postResponse.json() as Promise<Post>,
+        authorsResponse.json() as Promise<Author[]>,
+      ]);
+      setEditor({ post: postDetails, authors });
     } catch (failure) {
       showToast(
         failure instanceof Error ? failure.message : "Không mở được bài viết.",
@@ -151,8 +155,7 @@ export default function PostsWorkspace() {
             type="button"
             onClick={() => {
               if (posts.error) setReload((value) => value + 1);
-              if (categories.error || authors.error)
-                setReloadOptions((value) => value + 1);
+              if (categories.error) setReloadOptions((value) => value + 1);
             }}
           >
             Tải lại

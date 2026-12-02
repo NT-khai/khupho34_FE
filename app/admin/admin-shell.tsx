@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { useEffect, useState, type ReactNode } from "react";
+import { createContext, useEffect, useState, type ReactNode } from "react";
 import Icon from "@/app/components/ui-icon";
 import { showToast } from "@/app/components/toast";
 import ThemeToggle from "@/app/components/theme-toggle";
@@ -16,6 +16,8 @@ import {
 import { adminNavigation } from "./admin-navigation";
 import AdminNotifications from "./admin-notifications";
 import styles from "./admin.module.css";
+
+export const AdminSessionContext = createContext<Session | null>(null);
 
 export default function AdminShell({ children }: { children: ReactNode }) {
   const pathname = usePathname();
@@ -145,7 +147,9 @@ export default function AdminShell({ children }: { children: ReactNode }) {
               {error}
             </p>
           )}
-          {children}
+          <AdminSessionContext.Provider value={session}>
+            {children}
+          </AdminSessionContext.Provider>
         </main>
       </div>
     </div>

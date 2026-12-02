@@ -23,12 +23,14 @@ export default function PostEditor({
   post,
   categories,
   authors,
+  currentAuthor,
   saved,
   cancel,
 }: {
   post: Post | null;
   categories: Category[];
   authors: Author[];
+  currentAuthor?: string;
   saved: (post: Post) => void;
   cancel: () => void;
 }) {
@@ -204,16 +206,21 @@ export default function PostEditor({
             </label>
             <label className={forms.field}>
               Tác giả
-              <select name="authorId" defaultValue={post?.authorId ?? ""}>
-                <option value="">
-                  {post ? "Không gán tác giả" : "Admin đang đăng nhập"}
-                </option>
-                {authors.map((author) => (
-                  <option key={author.id} value={author.id}>
-                    {author.fullName}
-                  </option>
-                ))}
-              </select>
+              {post ? (
+                <select name="authorId" defaultValue={post.authorId ?? ""}>
+                  <option value="">Không gán tác giả</option>
+                  {authors.map((author) => (
+                    <option key={author.id} value={author.id}>
+                      {author.fullName}
+                    </option>
+                  ))}
+                </select>
+              ) : (
+                <input
+                  value={currentAuthor ?? "Tài khoản đang đăng nhập"}
+                  readOnly
+                />
+              )}
             </label>
           </div>
           {!categories.length && (
