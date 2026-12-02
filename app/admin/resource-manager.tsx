@@ -9,6 +9,8 @@ import { adminRequest } from "./admin-request";
 import AdminDialog from "./admin-dialog";
 import AdminPagination from "./admin-pagination";
 import DeleteConfirmation from "./delete-confirmation";
+import PopupNotificationEditor from "./popup-notification-editor";
+import { popupEditorBody } from "./popup-notification-schedule";
 import PopupNotificationsWorkspace from "./popup-notifications-workspace";
 import { bannerStatus, type Field, type Resource } from "./resources";
 import ResourceAsset, { AssetDisplay } from "./resource-asset";
@@ -26,12 +28,6 @@ const dateInputFormat = new Intl.DateTimeFormat("sv-SE", {
   day: "2-digit",
   timeZone: "Asia/Ho_Chi_Minh",
 });
-const dateTimeInputFormat = new Intl.DateTimeFormat("sv-SE", {
-  dateStyle: "short",
-  timeStyle: "short",
-  timeZone: "Asia/Ho_Chi_Minh",
-  hourCycle: "h23",
-});
 
 function fieldValue(field: Field, row: Row | null) {
   if (field.type === "password") return "";
@@ -41,12 +37,6 @@ function fieldValue(field: Field, row: Row | null) {
   if (field.type === "date") {
     const timestamp = typeof value === "string" ? Date.parse(value) : NaN;
     return Number.isFinite(timestamp) ? dateInputFormat.format(timestamp) : "";
-  }
-  if (field.type === "datetime-local") {
-    const timestamp = typeof value === "string" ? Date.parse(value) : NaN;
-    return Number.isFinite(timestamp)
-      ? dateTimeInputFormat.format(timestamp).replace(" ", "T")
-      : "";
   }
   return Array.isArray(value) ? value.join("\n") : String(value);
 }
@@ -62,12 +52,7 @@ function buildBody(
     const value = field.type === "password" ? raw : raw.trim();
     if (original && value === fieldValue(field, original)) continue;
     if (value) {
-      body[field.name] =
-        field.type === "number"
-          ? Number(value)
-          : field.type === "datetime-local"
-            ? value + "+07:00"
-            : value;
+      body[field.name] = field.type === "number" ? Number(value) : value;
     } else if (original && field.nullable) {
       body[field.name] = null;
     }
@@ -126,8 +111,6 @@ function displayValue(key: string, row: Row, fields: readonly Field[]) {
   const options = field?.options;
   if (options)
     return options.find(([id]) => id === value)?.[1] ?? String(value);
-  if (field?.type === "datetime-local")
-    return fieldValue(field, row).replace("T", " ");
   if (
     (key === "publishedAt" || key === "issuedAt") &&
     typeof value === "string"
@@ -207,17 +190,9 @@ export default function ResourceManager({
           body: data,
         });
       } else {
-        const body = buildBody(data, resource.fields, editor ?? null);
-        if (popups && ("startAt" in body || "endAt" in body)) {
-          body.startAt ??= editor?.startAt ?? null;
-          if (!("endAt" in body)) body.endAt = editor?.endAt ?? null;
-          if (
-            body.endAt &&
-            Date.parse(String(body.endAt)) <= Date.parse(String(body.startAt))
-          ) {
-            throw new Error("Thời gian kết thúc phải sau thời gian bắt đầu.");
-          }
-        }
+        const body = popups
+          ? popupEditorBody(data, editor ?? null)
+          : buildBody(data, resource.fields, editor ?? null);
         if (resource.asset) {
           const file = data.get("file");
           const hasFile = file instanceof File && file.size > 0;
@@ -296,75 +271,78 @@ export default function ResourceManager({
     setRevision((value) => value + 1);
   }
 
-  const editorForm = editor !== undefined && (
-    <form
-      className={popups ? `${forms.card} ${popupStyles.editor}` : forms.card}
-      onSubmit={save}
-      key={editor?.id ?? "new"}
-    >
-      <h2 id={editorInDialog ? "resource-editor-title" : undefined}>
-        {popups
-          ? editor
-            ? "Chỉnh sửa popup"
-            : "Tạo popup"
-          : editingUser
+  const dismissEditor = () => setEditor(undefined);
+  const editorForm =
+    editor === undefined ? null : popups ? (
+      <PopupNotificationEditor
+        key={editor?.id ?? "new"}
+        row={editor}
+        busy={busy}
+        error={editorError}
+        onSave={save}
+        onDismiss={dismissEditor}
+      />
+    ) : (
+      <form className={forms.card} onSubmit={save} key={editor?.id ?? "new"}>
+        <h2 id={editorInDialog ? "resource-editor-title" : undefined}>
+          {editingUser
             ? "Chỉnh sửa người dùng"
             : editor
               ? "Chỉnh sửa"
               : resource.upload
                 ? "Tải ảnh bài viết"
                 : "Tạo mới"}
-      </h2>
-      {editorInDialog && editorError && (
-        <p className={forms.error} role="alert">
-          {editorError}
-        </p>
-      )}
-      <fieldset className={forms.stack} disabled={busy}>
-        {resource.upload && editor === null ? (
-          <label className={forms.field}>
-            Ảnh bài viết
-            <input
-              type="file"
-              name="images"
-              accept="image/*"
-              multiple
-              required
+        </h2>
+        {editorInDialog && editorError && (
+          <p className={forms.error} role="alert">
+            {editorError}
+          </p>
+        )}
+        <fieldset className={forms.stack} disabled={busy}>
+          {resource.upload && editor === null ? (
+            <label className={forms.field}>
+              Ảnh bài viết
+              <input
+                type="file"
+                name="images"
+                accept="image/*"
+                multiple
+                required
+              />
+            </label>
+          ) : (
+            <div className={forms.grid}>
+              {resource.fields.map((field) => (
+                <EditorField key={field.name} field={field} row={editor} />
+              ))}
+            </div>
+          )}
+          {resource.asset && (
+            <ResourceAsset
+              asset={resource.asset}
+              value={
+                typeof editor?.[resource.asset.field] === "string"
+                  ? String(editor[resource.asset.field])
+                  : null
+              }
+              creating={editor === null}
             />
-          </label>
-        ) : (
-          <div className={forms.grid}>
-            {resource.fields.map((field) => (
-              <EditorField key={field.name} field={field} row={editor} />
-            ))}
+          )}
+          <div className={forms.actions}>
+            <button type="submit" className={forms.primary}>
+              {busy ? "Đang lưu…" : "Lưu"}
+            </button>
+            <button
+              type="button"
+              className={forms.secondary}
+              onClick={() => setEditor(undefined)}
+            >
+              Hủy
+            </button>
           </div>
-        )}
-        {resource.asset && (
-          <ResourceAsset
-            asset={resource.asset}
-            value={
-              typeof editor?.[resource.asset.field] === "string"
-                ? String(editor[resource.asset.field])
-                : null
-            }
-            creating={editor === null}
-          />
-        )}
-        <div className={forms.actions}>
-          <button type="submit" className={forms.primary}>
-            {busy ? "Đang lưu…" : "Lưu"}
-          </button>
-          <button
-            type="button"
-            className={forms.secondary}
-            onClick={() => setEditor(undefined)}
-          >
-            Hủy
-          </button>
-        </div>
-      </fieldset>
-    </form>
-  );
+        </fieldset>
+      </form>
+    );
 
   return (
     <section className={styles.section}>
@@ -409,7 +387,8 @@ export default function ResourceManager({
         <AdminDialog
           labelledBy="resource-editor-title"
           busy={busy}
-          onDismiss={() => setEditor(undefined)}
+          onDismiss={dismissEditor}
+          className={popups ? popupStyles.editorDialog : undefined}
         >
           {editorForm}
         </AdminDialog>

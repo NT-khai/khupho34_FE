@@ -28,10 +28,12 @@ export default function ResourceAsset({
   asset,
   value,
   creating,
+  onPreviewChange,
 }: {
   asset: Asset;
   value: string | null;
   creating: boolean;
+  onPreviewChange?: (url: string | null) => void;
 }) {
   const input = useRef<HTMLInputElement>(null);
   const blob = useRef<string | null>(null);
@@ -62,11 +64,13 @@ export default function ResourceAsset({
       event.currentTarget.value = "";
       setSelected(undefined);
       setError("Tệp phải có dung lượng tối đa " + limit + " MiB.");
+      onPreviewChange?.(removed ? null : value);
       return;
     }
     setRemoved(false);
     blob.current = pdf ? null : URL.createObjectURL(file);
     setSelected({ name: file.name, url: blob.current });
+    onPreviewChange?.(blob.current);
   }
 
   function clearSelection() {
@@ -75,6 +79,7 @@ export default function ResourceAsset({
     blob.current = null;
     setSelected(undefined);
     setError("");
+    onPreviewChange?.(removed ? null : value);
   }
 
   return (
@@ -111,7 +116,10 @@ export default function ResourceAsset({
             <button
               type="button"
               className={forms.secondary}
-              onClick={() => setRemoved(!removed)}
+              onClick={() => {
+                setRemoved(!removed);
+                onPreviewChange?.(removed ? value : null);
+              }}
             >
               {removed ? `Giữ ${imageLabel} hiện tại` : `Gỡ ${imageLabel}`}
             </button>
@@ -122,16 +130,21 @@ export default function ResourceAsset({
         {pdf && !selected && value && (
           <p className={forms.muted}>Đang dùng tệp PDF hiện tại.</p>
         )}
-        {removed && <p className={forms.muted}>Tệp hiện tại sẽ được gỡ khi lưu.</p>}
+        {removed && (
+          <p className={forms.muted}>Tệp hiện tại sẽ được gỡ khi lưu.</p>
+        )}
         {error && (
           <p role="alert" className={forms.error}>
             {error}
           </p>
         )}
       </div>
-      {!pdf && !removed && (selected?.url || (!selected && value)) && (
-        <AssetDisplay asset={asset} value={selected?.url ?? value} />
-      )}
+      {!onPreviewChange &&
+        !pdf &&
+        !removed &&
+        (selected?.url || (!selected && value)) && (
+          <AssetDisplay asset={asset} value={selected?.url ?? value} />
+        )}
     </section>
   );
 }

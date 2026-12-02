@@ -1,7 +1,7 @@
 export type Field = {
   name: string;
   label: string;
-  type?: "text" | "email" | "password" | "tel" | "number" | "date" | "datetime-local" | "textarea";
+  type?: "text" | "email" | "password" | "tel" | "number" | "date" | "textarea";
   required?: boolean;
   nullable?: boolean;
   max?: number;
@@ -145,20 +145,8 @@ export const resources = {
     title: "Thông báo popup",
     paginated: true,
     asset: { field: "imageUrl", title: "Ảnh popup", kind: "image", removable: true },
-    columns: [
-      ["title", "Tiêu đề"],
-      ["imageUrl", "Ảnh"],
-      ["status", "Trạng thái"],
-      ["startAt", "Bắt đầu"],
-      ["endAt", "Kết thúc"],
-    ],
-    fields: [
-      { name: "title", label: "Tiêu đề", required: true, max: 255 },
-      { name: "content", label: "Nội dung", type: "textarea", nullable: true, max: 2000 },
-      { name: "status", label: "Trạng thái", options: [["active", "Đã bật"], ["off", "Đã tắt"]], initial: "active", required: true },
-      { name: "startAt", label: "Bắt đầu (giờ Việt Nam)", type: "datetime-local", required: true },
-      { name: "endAt", label: "Kết thúc (giờ Việt Nam, không bắt buộc)", type: "datetime-local", nullable: true },
-    ],
+    columns: [],
+    fields: [],
   },
   users: {
     title: "Người dùng",

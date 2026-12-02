@@ -5,20 +5,19 @@ import { useEffect, useId, useState } from "react";
 import forms from "@/app/components/forms.module.css";
 import Icon from "@/app/components/ui-icon";
 import AdminDialog from "./admin-dialog";
+import { popupCalendarDate } from "./popup-notification-schedule";
+import PopupPreviewCard from "./popup-preview-card";
 import { previewUrl } from "./posts/post-media";
 import type { Row } from "./resource-manager";
 import styles from "./popup-notifications.module.css";
 
-const scheduleFormat = new Intl.DateTimeFormat("vi-VN", {
-  dateStyle: "short",
-  timeStyle: "short",
-  timeZone: "Asia/Ho_Chi_Minh",
-});
-
-function scheduleText(value: Row[string], empty: string) {
-  if (typeof value !== "string" || !Number.isFinite(Date.parse(value)))
-    return empty;
-  return <time dateTime={value}>{scheduleFormat.format(new Date(value))}</time>;
+function scheduleText(value: Row[string], empty: string, exclusive = false) {
+  const date = popupCalendarDate(value, exclusive);
+  return date ? (
+    <time dateTime={date}>{date.split("-").reverse().join("/")}</time>
+  ) : (
+    empty
+  );
 }
 
 function statusFor(row: Row, now: number) {
@@ -91,7 +90,7 @@ export default function PopupNotificationsWorkspace({
                   </div>
                   <div>
                     <dt>Kết thúc</dt>
-                    <dd>{scheduleText(row.endAt, "Không giới hạn")}</dd>
+                    <dd>{scheduleText(row.endAt, "Không giới hạn", true)}</dd>
                   </div>
                 </dl>
                 <div className={styles.cardActions}>
@@ -135,37 +134,15 @@ export default function PopupNotificationsWorkspace({
           busy={false}
           onDismiss={() => setPreview(undefined)}
         >
-          <div className={styles.preview}>
-            <button
-              className={styles.previewClose}
-              type="button"
-              aria-label="Đóng xem trước"
-              onClick={() => setPreview(undefined)}
-            >
-              <Icon name="close" />
-            </button>
-            {previewImage && (
-              <Image
-                className={styles.previewImage}
-                src={previewImage}
-                alt=""
-                width={640}
-                height={800}
-                unoptimized
-              />
-            )}
-            <div className={styles.previewBody}>
-              <h2 id={previewTitle}>{preview.title}</h2>
-              {preview.content && <p>{preview.content}</p>}
-              <button
-                className={styles.previewDone}
-                type="button"
-                onClick={() => setPreview(undefined)}
-              >
-                Đóng
-              </button>
-            </div>
-          </div>
+          <PopupPreviewCard
+            image={previewImage}
+            title={String(preview.title ?? "")}
+            content={
+              typeof preview.content === "string" ? preview.content : null
+            }
+            titleId={previewTitle}
+            onDismiss={() => setPreview(undefined)}
+          />
         </AdminDialog>
       )}
     </>
