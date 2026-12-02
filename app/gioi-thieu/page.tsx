@@ -17,7 +17,7 @@ export default function AboutPage() {
         <span aria-current="page">Giới thiệu</span>
       </nav>
       <header className="panel news-heading">
-        <Image src="/logo.png" width={76} height={76} alt="" className="about-logo" />
+        <Image src="/logo.webp" width={76} height={76} alt="" className="about-logo" />
         <h1>Giới thiệu Khu phố 34</h1>
       </header>
       <section className="panel about-intro" aria-labelledby="about-title">

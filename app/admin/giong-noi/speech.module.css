@@ -1,0 +1,107 @@
+.page {
+  width: min(100% - 2rem, 760px);
+  margin: clamp(2rem, 6vw, 4rem) auto;
+}
+
+.page h1 {
+  margin-bottom: 1.4rem;
+  color: var(--brand-ink);
+  font-size: clamp(1.8rem, 4vw, 2.5rem);
+}
+
+.form,
+.login {
+  display: grid;
+  gap: 1.15rem;
+  padding: clamp(1rem, 4vw, 2rem);
+  border: 1px solid var(--line);
+  border-radius: .65rem;
+  background: var(--surface);
+}
+
+.login {
+  max-width: 480px;
+}
+
+.field {
+  display: grid;
+  gap: .4rem;
+  font-weight: 650;
+}
+
+.field :is(input, select, textarea) {
+  width: 100%;
+  min-height: 44px;
+  border: 1px solid var(--line);
+  border-radius: .4rem;
+  padding: .65rem .75rem;
+  font: inherit;
+  font-weight: 400;
+  color: var(--ink);
+  background: var(--paper);
+}
+
+.field textarea {
+  min-height: 12rem;
+  resize: vertical;
+}
+
+.options {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr));
+  gap: 1rem;
+}
+
+.counter {
+  justify-self: end;
+  margin-top: -.9rem;
+  color: var(--muted);
+  font-size: .85rem;
+}
+
+.checkbox,
+.actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: .75rem;
+}
+
+.checkbox input {
+  width: 1.1rem;
+  height: 1.1rem;
+  accent-color: var(--deep-red);
+}
+
+.primary,
+.download {
+  justify-self: start;
+  padding: .65rem 1rem;
+  border-radius: .4rem;
+  font-weight: 650;
+}
+
+.primary {
+  border: 1px solid var(--deep-red);
+  background: var(--deep-red);
+  color: #fff;
+  cursor: pointer;
+}
+
+.primary:disabled {
+  opacity: .65;
+  cursor: default;
+}
+
+.download {
+  color: var(--red);
+  text-decoration: underline;
+}
+
+.error {
+  color: var(--red);
+}
+
+.status:empty {
+  display: none;
+}

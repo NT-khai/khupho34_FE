@@ -129,7 +129,7 @@ section[id] { scroll-margin-top: 1.5rem; }
   --hero-mid: light-dark(#fff9f2d9, #211624e8);
   --hero-end: light-dark(#fff7eb2b, #28172591);
   background-color: var(--paper);
-  background-image: linear-gradient(100deg, var(--hero-start), var(--hero-mid) 42%, var(--hero-end) 100%), url("/background.jpg");
+  background-image: linear-gradient(100deg, var(--hero-start), var(--hero-mid) 42%, var(--hero-end) 100%), url("/background.webp");
   background-size: cover;
   background-position: center, center 48%;
   color: var(--brand-ink);
@@ -279,7 +279,7 @@ section[id] { scroll-margin-top: 1.5rem; }
   .content { gap: 1.8rem; padding-block: 1.55rem 2rem; }
 }
 @media (max-width: 34rem) {
-  .hero { --hero-end: light-dark(#fff7eb75, #281725c7); background-image: linear-gradient(105deg, var(--hero-start), var(--hero-mid) 70%, var(--hero-end)), url("/background.jpg"); }
+  .hero { --hero-end: light-dark(#fff7eb75, #281725c7); background-image: linear-gradient(105deg, var(--hero-start), var(--hero-mid) 70%, var(--hero-end)), url("/background.webp"); }
   .hero-inner { display: block; isolation: isolate; }
   .hero-copy { position: static; }
   .hero-kicker { letter-spacing: .065em; }

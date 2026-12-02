@@ -15,7 +15,7 @@ export default function Header() {
       <div className="site-header">
         <div className="container header-inner">
           <Link href="/" className="brand">
-            <Image src="/logo.png" width={60} height={60} alt="" preload />
+            <Image src="/logo.webp" width={60} height={60} alt="" preload />
             <span>
               <strong>KHU PHỐ 34</strong>
               <small>PHƯỜNG THỦ ĐỨC</small>

@@ -20,6 +20,18 @@ You can start editing the page by modifying `app/page.tsx`. The page auto-update
 
 This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
 
+## Admin text to speech
+
+Open /admin/giong-noi and sign in as SUPER_ADMIN. Enter or paste the text
+into the form, choose a voice and speed, and generate the audio. Once it is
+ready, the browser downloads the MP3 or ZIP and offers a link to download it
+again.
+
+Next.js forwards login, refresh, and speech requests to the API on the same
+browser origin. Set API_ORIGIN before starting or building the frontend if
+the API runs somewhere other than http://127.0.0.1:3001. Deploy the frontend
+over HTTPS when the API runs in production to use its Secure cookies.
+
 ## Learn More
 
 To learn more about Next.js, take a look at the following resources:

@@ -33,7 +33,7 @@ export default function Home() {
           </div>
           <div className="hero-emblem" aria-hidden="true">
             <div className="emblem-ring">
-              <Image src="/logo.png" width={250} height={250} alt="" sizes="(max-width: 42rem) 130px, (max-width: 64rem) 200px, 250px" />
+              <Image src="/logo.webp" width={250} height={250} alt="" sizes="(max-width: 42rem) 130px, (max-width: 64rem) 200px, 250px" />
             </div>
           </div>
         </div>
