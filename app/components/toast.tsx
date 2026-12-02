@@ -58,7 +58,11 @@ function getServerSnapshot() {
 }
 
 export default function ToastViewport() {
-  const toasts = useSyncExternalStore(subscribe, getSnapshot, getServerSnapshot);
+  const toasts = useSyncExternalStore(
+    subscribe,
+    getSnapshot,
+    getServerSnapshot,
+  );
   if (toasts.length === 0) return null;
 
   return (

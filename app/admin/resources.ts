@@ -1,7 +1,7 @@
 export type Field = {
   name: string;
   label: string;
-  type?: "text" | "email" | "password" | "tel" | "number" | "textarea";
+  type?: "text" | "email" | "password" | "tel" | "number" | "date" | "textarea";
   required?: boolean;
   nullable?: boolean;
   max?: number;
@@ -16,7 +16,7 @@ export type Resource = {
   columns: readonly (readonly [string, string])[];
   upload?: boolean;
   allowCreate?: boolean;
-  pageSize?: number;
+  paginated?: boolean;
   asset?: Asset;
 };
 
@@ -33,7 +33,7 @@ const feedbackStatus = [
   ["PROCESSING", "Đang xử lý"],
   ["RESOLVED", "Đã xử lý"],
 ] as const;
-const bannerStatus = [
+export const bannerStatus = [
   ["active", "Đang hiển thị"],
   ["off", "Đã tắt"],
 ] as const;
@@ -45,6 +45,7 @@ const roleOptions = [
 export const resources = {
   categories: {
     title: "Danh mục",
+    paginated: true,
     asset: {
       field: "logoUrl",
       title: "Logo danh mục",
@@ -101,6 +102,7 @@ export const resources = {
   },
   resolutions: {
     title: "Nghị quyết",
+    paginated: true,
     asset: {
       field: "pdfUrl",
       title: "Tệp nghị quyết",
@@ -114,11 +116,12 @@ export const resources = {
     ],
     fields: [
       { name: "title", label: "Tiêu đề", required: true, max: 255 },
-      { name: "issuedAt", label: "Ngày ban hành (YYYY-MM-DD hoặc ISO 8601)" },
+      { name: "issuedAt", label: "Ngày ban hành", type: "date" },
     ],
   },
   banners: {
     title: "Banner",
+    paginated: true,
     asset: {
       field: "imageUrl",
       title: "Ảnh banner",
@@ -127,30 +130,27 @@ export const resources = {
     },
     columns: [
       ["imageUrl", "Ảnh"],
-      ["linkUrl", "Liên kết"],
       ["status", "Trạng thái"],
-      ["sortOrder", "Thứ tự"],
     ],
     fields: [
-      { name: "linkUrl", label: "Liên kết đích", nullable: true, max: 500 },
       {
         name: "status",
         label: "Trạng thái",
         options: bannerStatus,
         initial: "active",
       },
-      {
-        name: "sortOrder",
-        label: "Thứ tự",
-        type: "number",
-        min: 0,
-        max: 4294967295,
-        initial: "0",
-      },
     ],
+  },
+  "popup-notifications": {
+    title: "Thông báo popup",
+    paginated: true,
+    asset: { field: "imageUrl", title: "Ảnh popup", kind: "image", removable: true },
+    columns: [],
+    fields: [],
   },
   users: {
     title: "Người dùng",
+    paginated: true,
     columns: [
       ["fullName", "Họ và tên"],
       ["email", "Email"],
@@ -198,6 +198,7 @@ export const postResources = {
   },
   comments: {
     title: "Bình luận bài viết",
+    allowCreate: false,
     columns: [
       ["fullName", "Họ và tên"],
       ["phone", "Số điện thoại"],

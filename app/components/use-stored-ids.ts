@@ -3,7 +3,10 @@
 import { useCallback, useSyncExternalStore } from "react";
 
 const emptyList: readonly string[] = [];
-const snapshotCache = new Map<string, { raw: string | null; list: readonly string[] }>();
+const snapshotCache = new Map<
+  string,
+  { raw: string | null; list: readonly string[] }
+>();
 
 function readList(key: string): readonly string[] {
   try {

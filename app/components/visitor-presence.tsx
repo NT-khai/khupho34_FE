@@ -34,7 +34,10 @@ export default function VisitorPresence() {
     }
 
     function leave() {
-      if (typeof navigator !== "undefined" && typeof navigator.sendBeacon === "function") {
+      if (
+        typeof navigator !== "undefined" &&
+        typeof navigator.sendBeacon === "function"
+      ) {
         const blob = new Blob([payload], { type: "application/json" });
         navigator.sendBeacon("/api/public/news/presence/leave", blob);
       }

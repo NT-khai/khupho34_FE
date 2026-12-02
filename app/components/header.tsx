@@ -2,6 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { Suspense } from "react";
 import { getLatestNews, getNewsCategories } from "../news-api";
+import HomeClock from "./home-clock";
 import Menu from "./menu";
 
 async function NewsMenu() {
@@ -15,10 +16,14 @@ async function NewsMenu() {
 export default function Header() {
   return (
     <header id="trang-chu">
-      <a className="skip-link" href="#noi-dung">Đến nội dung chính</a>
+      <a className="skip-link" href="#noi-dung">
+        Đến nội dung chính
+      </a>
       <div className="government-bar">
         <div className="container government-inner">
-          <span className="flag" aria-hidden="true">★</span>
+          <span className="flag" aria-hidden="true">
+            ★
+          </span>
           <span>Ủy ban nhân dân phường Thủ Đức</span>
         </div>
       </div>
@@ -31,8 +36,13 @@ export default function Header() {
               <small>PHƯỜNG THỦ ĐỨC</small>
             </span>
           </Link>
-          <Suspense fallback={<div className="header-navigation" aria-hidden="true" />}>
+          <Suspense
+            fallback={<div className="header-navigation" aria-hidden="true" />}
+          >
             <NewsMenu />
+          </Suspense>
+          <Suspense fallback={null}>
+            <HomeClock />
           </Suspense>
         </div>
       </div>

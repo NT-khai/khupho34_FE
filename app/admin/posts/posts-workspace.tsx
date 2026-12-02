@@ -1,141 +1,229 @@
 "use client";
 
 import Image from "next/image";
-import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useContext, useState } from "react";
 import Icon from "@/app/components/ui-icon";
 import { showToast } from "@/app/components/toast";
 import forms from "@/app/components/forms.module.css";
 import { adminRequest } from "../admin-request";
+import AdminPagination from "../admin-pagination";
+import { AdminSessionContext } from "../admin-shell";
+import DeleteConfirmation from "../delete-confirmation";
+import { useAdminList, type AdminPage } from "../use-admin-list";
 import PostEditor from "./post-editor";
-import { previewUrl, type Author, type Category, type Post } from "./post-media";
+import {
+  previewUrl,
+  type Author,
+  type Category,
+  type Post,
+} from "./post-media";
 import styles from "./posts.module.css";
 
-const dateFormat = new Intl.DateTimeFormat("vi-VN", { dateStyle: "medium", timeZone: "Asia/Ho_Chi_Minh" });
+const dateFormat = new Intl.DateTimeFormat("vi-VN", {
+  dateStyle: "medium",
+  timeZone: "Asia/Ho_Chi_Minh",
+});
 
 export default function PostsWorkspace() {
-  const [posts, setPosts] = useState<Post[]>();
-  const [categories, setCategories] = useState<Category[]>([]);
-  const [authors, setAuthors] = useState<Author[]>([]);
-  const [editor, setEditor] = useState<Post | null>();
+  const session = useContext(AdminSessionContext);
+  const [page, setPage] = useState(1);
+  const [editor, setEditor] = useState<{ post: Post; authors: Author[] } | null>();
   const [removing, setRemoving] = useState<Post>();
   const [busy, setBusy] = useState(false);
-  const [error, setError] = useState("");
   const [query, setQuery] = useState("");
   const [reload, setReload] = useState(0);
+  const [reloadOptions, setReloadOptions] = useState(0);
 
-  useEffect(() => {
-    const controller = new AbortController();
-    const options = { signal: controller.signal };
-    Promise.all([
-      adminRequest("posts", options).then((response) => response.json() as Promise<Post[]>),
-      adminRequest("categories", options).then((response) => response.json() as Promise<Category[]>),
-      adminRequest("users", options).then((response) => response.json() as Promise<Author[]>),
-    ]).then(([rows, categoryRows, authorRows]) => {
-      if (controller.signal.aborted) return;
-      setPosts(rows);
-      setCategories(categoryRows);
-      setAuthors(authorRows);
-    }).catch((failure: unknown) => {
-      if (!controller.signal.aborted) setError(failure instanceof Error ? failure.message : "Không tải được bài viết.");
-    });
-    return () => controller.abort();
-  }, [reload]);
+  const params = new URLSearchParams({ page: String(page) });
+  const search = query.trim();
+  if (search) params.set("q", search);
+  const posts = useAdminList<AdminPage<Post>>(
+    `posts?${params}`,
+    reload,
+    "Không tải được bài viết.",
+  );
+  const categories = useAdminList<Category[]>(
+    "categories",
+    reloadOptions,
+    "Không tải được danh mục.",
+  );
+  const error = posts.error ?? categories.error;
+  const optionsReady = !!categories.data;
+  const pagination = posts.data;
 
   if (editor !== undefined) {
-    return <PostEditor key={editor?.id ?? "new"} post={editor} categories={categories} authors={authors}
-      cancel={() => setEditor(undefined)}
-      saved={(post) => {
-        setPosts((current) => editor ? (current ?? []).map((row) => row.id === post.id ? post : row) : [post, ...(current ?? [])]);
-        setEditor(undefined);
-        showToast("Đã lưu bài viết.", "success");
-      }} />;
+    return (
+      <PostEditor
+        key={editor?.post.id ?? "new"}
+        post={editor?.post ?? null}
+        categories={categories.data ?? []}
+        authors={editor?.authors ?? []}
+        currentAuthor={session?.full_name}
+        cancel={() => setEditor(undefined)}
+        saved={() => {
+          if (editor === null) {
+            setPage(1);
+            setQuery("");
+          }
+          setReload((value) => value + 1);
+          setEditor(undefined);
+          showToast("Đã lưu bài viết.", "success");
+        }}
+      />
+    );
   }
 
-  const categoryNames = new Map(categories.map((category) => [category.id, category.name]));
-  const search = query.trim().toLocaleLowerCase("vi");
-  const filtered = posts?.filter((post) =>
-    (post.title + " " + (categoryNames.get(post.categoryId) ?? "")).toLocaleLowerCase("vi").includes(search),
+  const categoryNames = new Map(
+    categories.data?.map((category) => [category.id, category.name]),
   );
 
   async function edit(post: Post) {
     setBusy(true);
     try {
-      const response = await adminRequest("posts/" + post.id);
-      setEditor(await response.json() as Post);
+      const [postResponse, authorsResponse] = await Promise.all([
+        adminRequest("posts/" + post.id),
+        adminRequest("users"),
+      ]);
+      const [postDetails, authors] = await Promise.all([
+        postResponse.json() as Promise<Post>,
+        authorsResponse.json() as Promise<Author[]>,
+      ]);
+      setEditor({ post: postDetails, authors });
     } catch (failure) {
-      showToast(failure instanceof Error ? failure.message : "Không mở được bài viết.", "error");
+      showToast(
+        failure instanceof Error ? failure.message : "Không mở được bài viết.",
+        "error",
+      );
     } finally {
       setBusy(false);
     }
   }
 
   async function remove(post: Post) {
-    setBusy(true);
-    try {
-      await adminRequest("posts/" + post.id, { method: "DELETE" });
-      setPosts((current) => current?.filter((row) => row.id !== post.id));
-      setRemoving(undefined);
-      showToast("Đã xóa bài viết.", "success");
-    } catch (failure) {
-      showToast(failure instanceof Error ? failure.message : "Chưa xóa được bài viết.", "error");
-    } finally {
-      setBusy(false);
-    }
+    await adminRequest("posts/" + post.id, { method: "DELETE" });
+    if (pagination?.items.length === 1)
+      setPage(Math.max(1, pagination.page - 1));
+    setReload((value) => value + 1);
+    setRemoving(undefined);
+    showToast("Đã xóa bài viết.", "success");
   }
 
   return (
     <section className={styles.workspace} aria-labelledby="posts-title">
       <div className={styles.heading}>
         <h1 id="posts-title">Bài viết</h1>
-        <button className={forms.primary} type="button" disabled={!posts || busy}
-          onClick={() => { setError(""); setEditor(null); }}>
+        <button
+          className={forms.primary}
+          type="button"
+          disabled={!optionsReady || busy}
+          onClick={() => setEditor(null)}
+        >
           <Icon name="plus" /> Tạo bài viết
         </button>
       </div>
       <label className={forms.field}>
         Tìm bài viết
-        <input className={styles.search} type="search" value={query}
-          onChange={(event) => setQuery(event.target.value)} placeholder="Tìm theo tiêu đề hoặc danh mục" />
+        <input
+          className={styles.search}
+          type="search"
+          value={query}
+          maxLength={120}
+          disabled={busy || !!removing}
+          onChange={(event) => {
+            setQuery(event.target.value);
+            setPage(1);
+          }}
+          placeholder="Tìm theo tiêu đề hoặc danh mục"
+        />
       </label>
-      {error && <p className={forms.error} role="alert">{error}</p>}
-      {!posts && (error
-        ? <button className={forms.secondary} type="button" onClick={() => { setError(""); setReload(reload + 1); }}>Tải lại</button>
-        : <p role="status">Đang tải bài viết…</p>)}
-      {removing && (
-        <div className={forms.card}>
-          <p>Xóa bài viết <strong>{removing.title}</strong>?</p>
-          <div className={forms.actions}>
-            <button className={forms.primary} type="button" disabled={busy} onClick={() => void remove(removing)}>Xác nhận xóa</button>
-            <button className={forms.secondary} type="button" disabled={busy} onClick={() => setRemoving(undefined)}>Hủy</button>
-          </div>
-        </div>
+      {error && (
+        <>
+          <p className={forms.error} role="alert">
+            {error}
+          </p>
+          <button
+            className={forms.secondary}
+            type="button"
+            onClick={() => {
+              if (posts.error) setReload((value) => value + 1);
+              if (categories.error) setReloadOptions((value) => value + 1);
+            }}
+          >
+            Tải lại
+          </button>
+        </>
       )}
-      {filtered?.length === 0 && <p className={styles.empty}>{search ? "Không có bài viết phù hợp." : "Chưa có bài viết."}</p>}
-      {!!filtered?.length && (
+      {!pagination && posts.loading && <p role="status">Đang tải bài viết…</p>}
+      {removing && (
+        <DeleteConfirmation
+          message={`Xóa bài viết “${removing.title}”?`}
+          onConfirm={() => remove(removing)}
+          onDismiss={() => setRemoving(undefined)}
+        />
+      )}
+      {pagination?.items.length === 0 && (
+        <p className={styles.empty}>
+          {search ? "Không có bài viết phù hợp." : "Chưa có bài viết."}
+        </p>
+      )}
+      {!!pagination?.items.length && (
         <ul className={styles.list}>
-          {filtered.map((post) => {
+          {pagination.items.map((post) => {
             const cover = previewUrl(post.thumbnailUrl);
             return (
               <li key={post.id} className={styles.postRow}>
                 <div className={styles.thumbnail}>
-                  {cover ? <Image src={cover} fill sizes="112px" alt="" unoptimized /> : <Icon name="file" />}
+                  {cover ? (
+                    <Image src={cover} fill sizes="112px" alt="" unoptimized />
+                  ) : (
+                    <Icon name="file" />
+                  )}
                 </div>
                 <div className={styles.postDetails}>
-                  {categoryNames.has(post.categoryId) && <span className={styles.category}>{categoryNames.get(post.categoryId)}</span>}
+                  {categoryNames.has(post.categoryId) && (
+                    <span className={styles.category}>
+                      {categoryNames.get(post.categoryId)}
+                    </span>
+                  )}
                   <h2>{post.title}</h2>
-                  <time dateTime={post.publishedAt}>{dateFormat.format(new Date(post.publishedAt))}</time>
+                  <time dateTime={post.publishedAt}>
+                    {dateFormat.format(new Date(post.publishedAt))}
+                  </time>
                 </div>
                 <div className={styles.postActions}>
-                  <button className={forms.secondary} type="button" disabled={busy} onClick={() => void edit(post)}>Chỉnh sửa</button>
-                  <Link className={styles.link} href={"/admin/posts/" + post.id + "/images"}>Thứ tự ảnh</Link>
-                  <Link className={styles.link} href={"/admin/posts/" + post.id + "/comments"}>Bình luận</Link>
-                  <button className={styles.deleteButton} type="button" disabled={busy} onClick={() => setRemoving(post)}>Xóa</button>
+                  <button
+                    className={forms.secondary}
+                    type="button"
+                    disabled={busy || posts.loading || !optionsReady}
+                    onClick={() => void edit(post)}
+                  >
+                    Chỉnh sửa
+                  </button>
+
+                  <button
+                    className={styles.deleteButton}
+                    type="button"
+                    aria-haspopup="dialog"
+                    disabled={busy || posts.loading}
+                    onClick={() => setRemoving(post)}
+                  >
+                    Xóa
+                  </button>
                 </div>
               </li>
             );
           })}
         </ul>
+      )}
+      {pagination && (
+        <AdminPagination
+          page={pagination.page}
+          totalPages={pagination.totalPages}
+          total={pagination.total}
+          unit="bài viết"
+          disabled={busy || posts.loading || !!removing}
+          onPageChange={setPage}
+        />
       )}
     </section>
   );

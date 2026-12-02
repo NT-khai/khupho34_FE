@@ -9,7 +9,9 @@ const dateFormat = new Intl.DateTimeFormat("vi-VN", {
 });
 
 export function NewsDate({ timestamp }: { timestamp: string }) {
-  return <time dateTime={timestamp}>{dateFormat.format(new Date(timestamp))}</time>;
+  return (
+    <time dateTime={timestamp}>{dateFormat.format(new Date(timestamp))}</time>
+  );
 }
 
 export function NewsMessage({ children }: { children: string }) {
@@ -32,7 +34,8 @@ export default function NewsList({
     commentsCount?: number;
   })[];
 }) {
-  if (!posts.length) return <NewsMessage>Chưa có bài viết được đăng.</NewsMessage>;
+  if (!posts.length)
+    return <NewsMessage>Chưa có bài viết được đăng.</NewsMessage>;
 
   return (
     <ul className="news-list">
@@ -40,9 +43,16 @@ export default function NewsList({
         const summary = summarize(post.content);
         return (
           <li key={post.id}>
-            <Link className="panel notice-panel news-link" href={newsPostHref(post.categorySlug, post.id)}>
+            <Link
+              className="panel notice-panel news-link"
+              href={newsPostHref(post.categorySlug, post.id)}
+            >
               {post.thumbnailUrl ? (
-                <NewsImage source={post.thumbnailUrl} size={64} fallback="/logo.webp" />
+                <NewsImage
+                  source={post.thumbnailUrl}
+                  size={64}
+                  fallback="/logo.webp"
+                />
               ) : (
                 <span className="icon-tile red">
                   <Icon name="file" />
@@ -54,8 +64,12 @@ export default function NewsList({
                 <p className="news-link-meta">
                   {post.categoryName && <>{post.categoryName} · </>}
                   <NewsDate timestamp={post.createdAt || post.publishedAt} />
-                  {typeof post.likesCount === "number" && <> · {post.likesCount} thích</>}
-                  {typeof post.commentsCount === "number" && <> · {post.commentsCount} bình luận</>}
+                  {typeof post.likesCount === "number" && (
+                    <> · {post.likesCount} thích</>
+                  )}
+                  {typeof post.commentsCount === "number" && (
+                    <> · {post.commentsCount} bình luận</>
+                  )}
                 </p>
               </div>
             </Link>

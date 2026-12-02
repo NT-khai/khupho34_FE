@@ -81,7 +81,10 @@ export default function Menu({
           className="news-menu"
           ref={newsRef}
           onBlur={(event) => {
-            if (event.relatedTarget && !event.currentTarget.contains(event.relatedTarget)) {
+            if (
+              event.relatedTarget &&
+              !event.currentTarget.contains(event.relatedTarget)
+            ) {
               event.currentTarget.open = false;
             }
           }}
@@ -94,7 +97,11 @@ export default function Menu({
               <li key={slug}>
                 <Link
                   href={`/tin-tuc/${encodeURIComponent(slug)}`}
-                  aria-current={pathname === `/tin-tuc/${encodeURIComponent(slug)}` ? "page" : undefined}
+                  aria-current={
+                    pathname === `/tin-tuc/${encodeURIComponent(slug)}`
+                      ? "page"
+                      : undefined
+                  }
                   onNavigate={closeNavigation}
                 >
                   {name}
@@ -110,7 +117,10 @@ export default function Menu({
         </details>
       </nav>
       <ThemeToggle />
-      <PublicNotifications initialPosts={latestPosts} onNavigate={closeNavigation} />
+      <PublicNotifications
+        initialPosts={latestPosts}
+        onNavigate={closeNavigation}
+      />
     </div>
   );
 }

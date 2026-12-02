@@ -4,13 +4,12 @@ export type Session = { id: string; role: string; full_name: string };
 
 let refreshInFlight: Promise<boolean> | null = null;
 
-export async function refreshSession(signal?: AbortSignal): Promise<boolean> {
+async function refreshSession(): Promise<boolean> {
   if (!refreshInFlight) {
     refreshInFlight = fetch("/auth/refresh", {
       method: "POST",
       cache: "no-store",
       credentials: "same-origin",
-      signal,
     })
       .then((res) => res.ok)
       .catch(() => false)
@@ -28,13 +27,15 @@ export async function withSession(url: string, options: RequestInit = {}) {
     credentials: "same-origin",
   };
   const response = await fetch(url, request);
-  if (response.status !== 401) return response;
-  const refreshed = await refreshSession(options.signal ?? undefined);
-  return refreshed ? fetch(url, request) : response;
+  if (response.status !== 401 || options.signal?.aborted) return response;
+  const refreshed = await refreshSession();
+  return refreshed && !options.signal?.aborted ? fetch(url, request) : response;
 }
 
 export function adminLoginHref(path: string, denied = false) {
-  return "/login?next=" + encodeURIComponent(path) + (denied ? "&access=denied" : "");
+  return (
+    "/login?next=" + encodeURIComponent(path) + (denied ? "&access=denied" : "")
+  );
 }
 
 export function safeAdminPath(path: string | null) {

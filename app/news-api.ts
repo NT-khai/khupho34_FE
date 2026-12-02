@@ -9,8 +9,6 @@ export type NewsCategory = {
 export type PublicBanner = {
   id: string;
   imageUrl: string;
-  linkUrl: string | null;
-  sortOrder: number;
 };
 
 export type PublicResolution = {
@@ -69,7 +67,10 @@ export type NewsPost = NewsPostSummary & {
   comments: PublicComment[];
 };
 
-const apiOrigin = (process.env.API_ORIGIN || "http://127.0.0.1:3001").replace(/\/$/, "");
+const apiOrigin = (process.env.API_ORIGIN || "http://127.0.0.1:3001").replace(
+  /\/$/,
+  "",
+);
 
 // undefined means the API is unavailable. null means it returned a 404.
 async function getPublic<T>(path: string): Promise<T | null | undefined> {
@@ -134,7 +135,10 @@ export function normalizeCategoryNews(
     slug: raw.slug,
     name: raw.name,
     logoUrl: raw.logoUrl,
-    posts: typeof record.page === "number" ? posts : posts.slice((page - 1) * pageSize, page * pageSize),
+    posts:
+      typeof record.page === "number"
+        ? posts
+        : posts.slice((page - 1) * pageSize, page * pageSize),
     page,
     pageSize,
     total,
@@ -142,22 +146,37 @@ export function normalizeCategoryNews(
   };
 }
 
-export const getPublicBanners = cache(async () => getPublic<PublicBanner[]>("/public/news/banners"));
-export const getNewsCategories = cache(async () => getPublic<NewsCategory[]>("/public/news/categories"));
+export const getPublicBanners = cache(async () =>
+  getPublic<PublicBanner[]>("/public/news/banners"),
+);
+export const getNewsCategories = cache(async () =>
+  getPublic<NewsCategory[]>("/public/news/categories"),
+);
 export const getLatestNews = cache(async (page = 1) => {
-  const raw = await getPublic<LatestPostsPage | LatestPost[]>("/public/news/posts?page=" + page);
+  const raw = await getPublic<LatestPostsPage | LatestPost[]>(
+    "/public/news/posts?page=" + page,
+  );
   if (raw === null || raw === undefined) return raw;
   return normalizeLatestPostsPage(raw, page);
 });
 export const getCategoryNews = cache(async (slug: string) => {
-  const raw = await getPublic<CategoryNews>("/public/news/categories/" + encodeURIComponent(slug));
+  const raw = await getPublic<CategoryNews>(
+    "/public/news/categories/" + encodeURIComponent(slug),
+  );
   if (raw === null || raw === undefined) return raw;
   return normalizeCategoryNews(raw, 1);
 });
 export const getNewsPost = cache(async (slug: string, id: string) =>
-  getPublic<NewsPost>("/public/news/categories/" + encodeURIComponent(slug) + "/posts/" + encodeURIComponent(id)),
+  getPublic<NewsPost>(
+    "/public/news/categories/" +
+      encodeURIComponent(slug) +
+      "/posts/" +
+      encodeURIComponent(id),
+  ),
 );
-export const getPublicResolutions = cache(async () => getPublic<PublicResolution[]>("/public/resolutions"));
+export const getPublicResolutions = cache(async () =>
+  getPublic<PublicResolution[]>("/public/resolutions"),
+);
 
 export function newsPostHref(slug: string, id: string): string {
   return "/tin-tuc/" + encodeURIComponent(slug) + "/" + id;
@@ -167,12 +186,17 @@ export function newsCategoryHref(slug: string): string {
   return "/tin-tuc/" + encodeURIComponent(slug);
 }
 
-export function newsImageSrc(value: string | null): string | null {
+export function newsImageSrc(
+  value: string | null,
+  uploadBase = "/api/public/news/images/",
+): string | null {
   const src = value?.trim();
   if (!src || /[\s\\\p{Cc}]/u.test(src)) return null;
   if (src.startsWith("/uploads/post-images/")) {
     const filename = src.slice("/uploads/post-images/".length);
-    return /^[\da-f-]+\.webp$/.test(filename) ? "/api/public/news/images/" + filename : null;
+    return /^[\da-f-]+\.(?:png|webp)$/.test(filename)
+      ? uploadBase + filename
+      : null;
   }
   if (src.startsWith("/") && !src.startsWith("//")) return src;
   return /^https?:\/\/[^/]/i.test(src) ? src : null;
@@ -183,7 +207,9 @@ export function resolutionPdfSrc(value: string | null): string | null {
   if (!src || /[\s\\\p{Cc}]/u.test(src)) return null;
   if (src.startsWith("/uploads/resolutions/")) {
     const filename = src.slice("/uploads/resolutions/".length);
-    return /^[\da-f-]+\.pdf$/.test(filename) ? "/api/public/resolutions/files/" + filename : null;
+    return /^[\da-f-]+\.pdf$/.test(filename)
+      ? "/api/public/resolutions/files/" + filename
+      : null;
   }
   if (src.startsWith("/") && !src.startsWith("//")) return src;
   return /^https?:\/\/[^/]/i.test(src) ? src : null;
