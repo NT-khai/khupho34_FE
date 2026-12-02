@@ -32,6 +32,13 @@ browser origin. Set API_ORIGIN before starting or building the frontend if
 the API runs somewhere other than http://127.0.0.1:3001. Deploy the frontend
 over HTTPS when the API runs in production to use its Secure cookies.
 
+## Public news
+
+The server reads category names and published articles from the KhuPho API
+using API_ORIGIN. The default API origin is http://127.0.0.1:3001.
+No API connection is required during the frontend build. At runtime a
+category without a logo uses /logo.webp.
+
 ## Learn More
 
 To learn more about Next.js, take a look at the following resources:

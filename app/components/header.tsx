@@ -1,6 +1,12 @@
 import Image from "next/image";
 import Link from "next/link";
+import { Suspense } from "react";
+import { getNewsCategories } from "../news-api";
 import Menu from "./menu";
+
+async function NewsMenu() {
+  return <Menu categories={await getNewsCategories()} />;
+}
 
 export default function Header() {
   return (
@@ -21,7 +27,9 @@ export default function Header() {
               <small>PHƯỜNG THỦ ĐỨC</small>
             </span>
           </Link>
-          <Menu />
+          <Suspense fallback={<div className="header-navigation" aria-hidden="true" />}>
+            <NewsMenu />
+          </Suspense>
         </div>
       </div>
     </header>

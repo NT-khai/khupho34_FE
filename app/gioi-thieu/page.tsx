@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
+import { Suspense } from "react";
+import { NewsMessage } from "../components/news-list";
 import OrganizationLinks from "../components/organization-links";
 
 export const metadata: Metadata = {
@@ -27,7 +29,9 @@ export default function AboutPage() {
       </section>
       <section aria-labelledby="organization-title">
         <h2 className="section-title" id="organization-title">Đoàn thể khu phố</h2>
-        <OrganizationLinks />
+        <Suspense fallback={<NewsMessage>Đang tải danh mục…</NewsMessage>}>
+          <OrganizationLinks />
+        </Suspense>
       </section>
     </div>
   );

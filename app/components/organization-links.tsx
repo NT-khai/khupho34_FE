@@ -1,14 +1,18 @@
-import Image from "next/image";
 import Link from "next/link";
-import { organizations } from "../organizations";
+import { getNewsCategories, newsCategoryHref } from "../news-api";
+import NewsImage from "./news-image";
+import { NewsMessage } from "./news-list";
 
-export default function OrganizationLinks() {
+export default async function OrganizationLinks() {
+  const categories = await getNewsCategories();
+  if (!categories) return <NewsMessage>Chưa tải được danh mục tin tức.</NewsMessage>;
+  if (!categories.length) return <NewsMessage>Chưa có danh mục tin tức.</NewsMessage>;
   return (
     <ul className="organization-grid">
-      {organizations.map(({ slug, logo, name }) => (
+      {categories.map(({ slug, logoUrl, name }) => (
         <li key={slug}>
-          <Link className="panel organization" href={`/tin-tuc/${slug}`}>
-            <Image src={logo} width={54} height={54} alt="" />
+          <Link className="panel organization" href={newsCategoryHref(slug)}>
+            <NewsImage source={logoUrl} size={54} fallback="/logo.webp" />
             <strong>{name}</strong>
           </Link>
         </li>

@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useRef, useState } from "react";
-import { organizations } from "../organizations";
+import type { NewsCategory } from "../news-api";
 import ThemeToggle from "./theme-toggle";
 import Icon from "./ui-icon";
 
@@ -13,7 +13,9 @@ const links = [
   ["/phan-anh", "Phản ánh"],
 ];
 
-export default function Menu() {
+export default function Menu({ categories }: {
+  categories: NewsCategory[] | null | undefined;
+}) {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
   const toggleRef = useRef<HTMLButtonElement>(null);
@@ -73,11 +75,20 @@ export default function Menu() {
         >
           <summary ref={newsToggleRef}>Tin tức <Icon name="chevron" /></summary>
           <ul className="news-menu-list">
-            {organizations.map(({ slug, name }) => (
+            {categories?.map(({ slug, name }) => (
               <li key={slug}>
-                <Link href={`/tin-tuc/${slug}`} onNavigate={closeNavigation}>{name}</Link>
+                <Link
+                  href={`/tin-tuc/${encodeURIComponent(slug)}`}
+                  aria-current={pathname === `/tin-tuc/${encodeURIComponent(slug)}` ? "page" : undefined}
+                  onNavigate={closeNavigation}
+                >{name}</Link>
               </li>
             ))}
+            {!categories?.length && (
+              <li className="news-menu-status">
+                {categories ? "Chưa có danh mục." : "Chưa tải được danh mục."}
+              </li>
+            )}
           </ul>
         </details>
       </nav>

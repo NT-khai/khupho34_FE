@@ -1,7 +1,10 @@
 ﻿import Image from "next/image";
 import Link from "next/link";
+import { Suspense } from "react";
+import NewsList, { NewsMessage } from "./components/news-list";
 import OrganizationLinks from "./components/organization-links";
 import Icon from "./components/ui-icon";
+import { getLatestNews } from "./news-api";
 
 const sections = [
   { href: "#thong-bao", icon: "bell", tone: "red", title: "Thông báo", text: "Cập nhật tin tức và lịch hoạt động của khu phố." },
@@ -15,6 +18,16 @@ const procedures = [
   { title: "Hộ tịch và chứng thực", text: "Tra cứu thủ tục tương ứng theo địa bàn để biết giấy tờ cần chuẩn bị, cơ quan tiếp nhận và thời hạn giải quyết." },
   { title: "Theo dõi hồ sơ", text: "Giữ mã hồ sơ trên giấy tiếp nhận hoặc thông báo điện tử. Dùng mã này để tra cứu tại nơi đã nộp hồ sơ." },
 ];
+
+async function LatestNews() {
+  const posts = await getLatestNews();
+  if (!posts) return <NewsMessage>Chưa tải được thông báo khu phố.</NewsMessage>;
+  return <NewsList posts={posts.map((post) => ({
+    ...post,
+    categorySlug: post.category.slug,
+    categoryName: post.category.name,
+  }))} />;
+}
 
 export default function Home() {
   return (
@@ -56,13 +69,9 @@ export default function Home() {
         <div className="information-grid">
           <section id="thong-bao" aria-labelledby="notice-title">
             <h2 className="section-title" id="notice-title">Thông báo khu phố</h2>
-            <div className="panel notice-panel">
-              <span className="icon-tile red"><Icon name="bell" /></span>
-              <div>
-                <h3>Chưa có thông báo</h3>
-                <p>Thông báo và lịch hoạt động được đăng tải sẽ xuất hiện tại đây.</p>
-              </div>
-            </div>
+            <Suspense fallback={<NewsMessage>Đang tải thông báo…</NewsMessage>}>
+              <LatestNews />
+            </Suspense>
           </section>
           <section id="thu-tuc" aria-labelledby="procedure-title">
             <h2 className="section-title" id="procedure-title">Hướng dẫn thủ tục</h2>
@@ -79,7 +88,9 @@ export default function Home() {
 
         <section id="doan-the" aria-labelledby="organization-title">
           <h2 className="section-title" id="organization-title">Đoàn thể khu phố</h2>
-          <OrganizationLinks />
+          <Suspense fallback={<NewsMessage>Đang tải danh mục…</NewsMessage>}>
+            <OrganizationLinks />
+          </Suspense>
         </section>
       </div>
     </>

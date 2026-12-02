@@ -1,33 +1,29 @@
 import type { Metadata } from "next";
-import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import Icon from "../../components/ui-icon";
-import { organizations } from "../../organizations";
+import NewsImage from "../../components/news-image";
+import NewsList, { NewsMessage } from "../../components/news-list";
+import { getCategoryNews } from "../../news-api";
 
 type NewsPageProps = PageProps<"/tin-tuc/[slug]">;
 
-async function getOrganization(params: NewsPageProps["params"]) {
-  const { slug } = await params;
-  const organization = organizations.find((item) => item.slug === slug);
-  if (!organization) notFound();
-  return organization;
-}
-
-export function generateStaticParams() {
-  return organizations.map(({ slug }) => ({ slug }));
-}
-
 export async function generateMetadata({ params }: NewsPageProps): Promise<Metadata> {
-  const { name } = await getOrganization(params);
+  const { slug } = await params;
+  const category = await getCategoryNews(slug);
+  if (!category) return { title: "Tin tức | Khu phố 34" };
   return {
-    title: `Tin tức ${name} | Khu phố 34`,
-    description: `Tin tức và hoạt động của ${name} tại Khu phố 34, phường Thủ Đức.`,
+    title: `Tin tức ${category.name} | Khu phố 34`,
+    description: `Tin tức và hoạt động của ${category.name} tại Khu phố 34, phường Thủ Đức.`,
   };
 }
 
 export default async function NewsPage({ params }: NewsPageProps) {
-  const organization = await getOrganization(params);
+  const { slug } = await params;
+  const category = await getCategoryNews(slug);
+  if (category === null) notFound();
+  if (!category) {
+    return <div className="container news-page"><NewsMessage>Chưa tải được danh mục tin tức.</NewsMessage></div>;
+  }
 
   return (
     <div className="container news-page">
@@ -37,18 +33,12 @@ export default async function NewsPage({ params }: NewsPageProps) {
         <span>Tin tức</span>
       </nav>
       <header className="panel news-heading">
-        <Image src={organization.logo} width={76} height={76} alt="" />
-        <h1>{organization.name}</h1>
+        <NewsImage source={category.logoUrl} size={76} fallback="/logo.webp" />
+        <h1>{category.name}</h1>
       </header>
       <section aria-labelledby="latest-news">
         <h2 id="latest-news" className="section-title">Tin tức và hoạt động</h2>
-        <div className="panel notice-panel">
-          <span className="icon-tile red"><Icon name="file" /></span>
-          <div>
-            <h3>Chưa có bài viết</h3>
-            <p>Tin tức của {organization.name} sẽ hiển thị tại đây sau khi được đăng tải.</p>
-          </div>
-        </div>
+        <NewsList posts={category.posts.map((post) => ({ ...post, categorySlug: category.slug }))} />
       </section>
     </div>
   );
