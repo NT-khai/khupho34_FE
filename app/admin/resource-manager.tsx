@@ -1,35 +1,17 @@
 "use client";
 
-import Link from "next/link";
-import { useEffect, useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
+import { useSearchParams } from "next/navigation";
 import forms from "@/app/components/forms.module.css";
-import { adminLoginHref, jsonHeaders, withSession } from "@/app/session-api";
+import { jsonHeaders } from "@/app/session-api";
+import { adminRequest } from "./admin-request";
 import type { Field, Resource } from "./resources";
+import ResourceAsset, { AssetDisplay } from "./resource-asset";
 import styles from "./admin.module.css";
 
 type RecordValue = string | number | string[] | null;
 type Row = { id: string } & Record<string, RecordValue>;
-type LookupOptions = Partial<Record<"categories" | "users", [string, string][]>>;
 
-async function adminRequest(path: string, options?: RequestInit) {
-  const response = await withSession("/api/admin/" + path, options);
-  if (response.status === 401 || response.status === 403) {
-    if (!options?.signal?.aborted) window.location.assign(adminLoginHref(window.location.pathname, response.status === 403));
-    throw new Error("Phiên quản trị đã hết hiệu lực.");
-  }
-  if (!response.ok) {
-    const messages: Record<number, string> = {
-      400: "Dữ liệu chưa hợp lệ. Hãy kiểm tra các trường đã nhập.",
-      404: "Không tìm thấy dữ liệu.",
-      409: "Dữ liệu bị trùng hoặc đang được mục khác sử dụng.",
-      413: "Ảnh tải lên vượt quá 2 MB.",
-      415: "Định dạng tệp chưa được hỗ trợ.",
-      429: "Quá nhiều yêu cầu. Vui lòng thử lại sau.",
-    };
-    throw new Error(messages[response.status] ?? "Chưa xử lý được yêu cầu.");
-  }
-  return response;
-}
 
 function fieldValue(field: Field, row: Row | null) {
   if (field.type === "password") return "";
@@ -44,9 +26,7 @@ function buildBody(form: FormData, fields: readonly Field[], original: Row | nul
     const raw = String(form.get(field.name) ?? "");
     const value = field.type === "password" ? raw : raw.trim();
     if (original && value === fieldValue(field, original)) continue;
-    if (field.type === "lines") {
-      if (value || original) body[field.name] = value.split(/\r?\n/).map((line) => line.trim()).filter(Boolean);
-    } else if (value) {
+    if (value) {
       body[field.name] = field.type === "number" ? Number(value) : value;
     } else if (original && field.nullable) {
       body[field.name] = null;
@@ -55,8 +35,8 @@ function buildBody(form: FormData, fields: readonly Field[], original: Row | nul
   return body;
 }
 
-function EditorField({ field, row, lookups }: { field: Field; row: Row | null; lookups: LookupOptions }) {
-  const options = field.lookup ? lookups[field.lookup] ?? [] : field.options;
+function EditorField({ field, row }: { field: Field; row: Row | null }) {
+  const options = field.options;
   const value = fieldValue(field, row);
   const required = field.required && (!row || field.type !== "password");
   return (
@@ -68,7 +48,7 @@ function EditorField({ field, row, lookups }: { field: Field; row: Row | null; l
           {value && !options.some(([key]) => key === value) && <option value={value}>{value}</option>}
           {options.map(([key, label]) => <option key={key} value={key}>{label}</option>)}
         </select>
-      ) : field.type === "textarea" || field.type === "lines" ? (
+      ) : field.type === "textarea" ? (
         <textarea name={field.name} rows={4} defaultValue={value} required={required} maxLength={field.max} />
       ) : (
         <input name={field.name} type={field.type ?? "text"} defaultValue={value} required={required}
@@ -82,51 +62,56 @@ function EditorField({ field, row, lookups }: { field: Field; row: Row | null; l
   );
 }
 
-function displayValue(key: string, row: Row, fields: readonly Field[], lookups: LookupOptions) {
+function displayValue(key: string, row: Row, fields: readonly Field[]) {
   const value = row[key];
   if (value === null || value === undefined || value === "") return "—";
   const field = fields.find((entry) => entry.name === key);
-  const options = field?.lookup ? lookups[field.lookup] : field?.options;
+  const options = field?.options;
   if (options) return options.find(([id]) => id === value)?.[1] ?? String(value);
   if ((key === "publishedAt" || key === "issuedAt") && typeof value === "string") return value.slice(0, 10);
   return String(value);
 }
 
 export default function ResourceManager({ resource, path }: { resource: Resource; path: string }) {
+  const search = useSearchParams();
+  const selectedFeedback = path === "feedbacks" ? search.get("feedback") : null;
   const [rows, setRows] = useState<Row[]>();
-  const [lookups, setLookups] = useState<LookupOptions>({});
   const [editor, setEditor] = useState<Row | null>();
   const [confirm, setConfirm] = useState<Row>();
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
   const [busy, setBusy] = useState(false);
   const [revision, setRevision] = useState(0);
+  const openedFeedback = useRef<string | null>(null);
 
   useEffect(() => {
     const controller = new AbortController();
     const options = { signal: controller.signal };
     async function load() {
       try {
-        const [response, ...references] = await Promise.all([
-          adminRequest(path, options),
-          ...(path === "posts" ? [adminRequest("categories", options), adminRequest("users", options)] : []),
-        ]);
+        const response = await adminRequest(path, options);
         const records = await response.json() as Row[];
-        if (path === "posts") {
-          const [categories, users] = await Promise.all(references.map(async (result) => await result.json() as Row[]));
-          setLookups({
-            categories: categories.map((item) => [item.id, String(item.name)]),
-            users: users.map((item) => [item.id, String(item.fullName)]),
-          });
+        if (!controller.signal.aborted) {
+          setRows(records);
+          if (selectedFeedback !== openedFeedback.current) {
+            openedFeedback.current = selectedFeedback;
+            if (selectedFeedback) setEditor(records.find((record) => record.id === selectedFeedback));
+          }
         }
-        if (!controller.signal.aborted) setRows(records);
       } catch (failure) {
         if (!controller.signal.aborted) setError(failure instanceof Error ? failure.message : "Không tải được dữ liệu.");
       }
     }
     void load();
     return () => controller.abort();
-  }, [path, revision]);
+  }, [path, revision, selectedFeedback]);
+
+  useEffect(() => {
+    if (path !== "feedbacks") return;
+    const refresh = () => setRevision((value) => value + 1);
+    window.addEventListener("feedback-created", refresh);
+    return () => window.removeEventListener("feedback-created", refresh);
+  }, [path]);
 
   async function save(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -143,10 +128,29 @@ export default function ResourceManager({ resource, path }: { resource: Resource
         await adminRequest(path, { method: "POST", headers: { "X-Requested-With": "XMLHttpRequest" }, body: data });
       } else {
         const body = buildBody(data, resource.fields, editor ?? null);
+        if (resource.asset) {
+          const file = data.get("file");
+          const hasFile = file instanceof File && file.size > 0;
+          const removing = data.get("removeFile") === "true";
+          if (editor && !hasFile && !removing && !Object.keys(body).length) {
+            throw new Error("Hãy thay đổi ít nhất một trường hoặc chọn tệp.");
+          }
+          if (!editor && resource.asset.required && !hasFile) throw new Error("Hãy chọn tệp từ máy.");
+          const multipart = new FormData();
+          if (hasFile) multipart.append("file", file);
+          if (removing) Object.assign(body, { removeFile: true });
+          multipart.set("payload", JSON.stringify(body));
+          await adminRequest((editor ? path + "/" + editor.id : path) + "/editor", {
+            method: editor ? "PATCH" : "POST",
+            headers: { "X-Requested-With": "XMLHttpRequest" },
+            body: multipart,
+          });
+        } else {
         if (editor && !Object.keys(body).length) throw new Error("Hãy thay đổi ít nhất một trường.");
         await adminRequest(editor ? path + "/" + editor.id : path, {
           method: editor ? "PATCH" : "POST", headers: jsonHeaders, body: JSON.stringify(body),
         });
+        }
       }
       setNotice("Đã lưu.");
       setEditor(undefined);
@@ -179,10 +183,10 @@ export default function ResourceManager({ resource, path }: { resource: Resource
   return (
     <section className={styles.section}>
       <h1>{resource.title}</h1>
-      <button type="button" className={forms.primary} disabled={busy}
+      {resource.allowCreate !== false && <button type="button" className={forms.primary} disabled={busy}
         onClick={() => { setEditor(null); setError(""); setNotice(""); }}>
         {resource.upload ? "Tải ảnh lên" : "Tạo mới"}
-      </button>
+      </button>}
       {error && <p className={forms.error} role="alert">{error}</p>}
       {notice && <p className={forms.success} role="status">{notice}</p>}
       {editor !== undefined && (
@@ -193,9 +197,12 @@ export default function ResourceManager({ resource, path }: { resource: Resource
               <label className={forms.field}>Ảnh bài viết<input type="file" name="images" accept="image/*" multiple required /></label>
             ) : (
               <div className={forms.grid}>
-                {resource.fields.map((field) => <EditorField key={field.name} field={field} row={editor} lookups={lookups} />)}
+                {resource.fields.map((field) => <EditorField key={field.name} field={field} row={editor} />)}
               </div>
             )}
+            {resource.asset && <ResourceAsset asset={resource.asset}
+              value={typeof editor?.[resource.asset.field] === "string" ? String(editor[resource.asset.field]) : null}
+              creating={editor === null} />}
             {path === "feedbacks" && Array.isArray(editor?.imageUrls) && editor.imageUrls.length > 0 && (
               <div className={styles.attachments}>
                 {editor.imageUrls.map((url, index) => /^\/feedbacks\/\d+\/images\/\d+$/.test(url) && (
@@ -230,15 +237,15 @@ export default function ResourceManager({ resource, path }: { resource: Resource
             <tbody>{rows.map((row) => (
               <tr key={row.id}>
                 <td>{row.id}</td>
-                {resource.columns.map(([key]) => <td key={key}>{displayValue(key, row, resource.fields, lookups)}</td>)}
+                {resource.columns.map(([key]) => <td key={key}>
+                  {resource.asset?.field === key
+                    ? <AssetDisplay asset={resource.asset} value={typeof row[key] === "string" ? row[key] : null} />
+                    : displayValue(key, row, resource.fields)}
+                </td>)}
                 <td className={styles.rowActions}>
                   <div className={forms.actions}>
                     <button type="button" className={forms.secondary} disabled={busy} onClick={() => { setEditor(row); setError(""); }}>Sửa</button>
                     <button type="button" className={forms.secondary} disabled={busy} onClick={() => setConfirm(row)}>Xóa</button>
-                    {path === "posts" && <>
-                      <Link className={styles.link} href={"/admin/posts/" + row.id + "/images"}>Ảnh</Link>
-                      <Link className={styles.link} href={"/admin/posts/" + row.id + "/comments"}>Bình luận</Link>
-                    </>}
                   </div>
                 </td>
               </tr>

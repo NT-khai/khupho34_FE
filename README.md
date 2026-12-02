@@ -25,7 +25,8 @@ This project uses [`next/font`](https://nextjs.org/docs/app/building-your-applic
 Open /login and sign in with a SUPER_ADMIN account. The admin workspace
 at /admin has a sidebar for users, categories, posts, feedback,
 resolutions, banners, and speech. Post rows also link to their album and
-comment management pages.
+comment management pages. In the post editor, select or drag photos from
+your device, preview them, and choose one as the cover before saving.
 
 The public form at /phan-anh sends feedback to the API. Use a typed address
 or device GPS, and optionally choose files or capture photos with a supported

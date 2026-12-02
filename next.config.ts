@@ -18,6 +18,9 @@ const nextConfig: NextConfig = {
       { source: "/api/speech", destination: apiOrigin + "/speech" },
       { source: "/api/public/news/images/:filename", destination: apiOrigin + "/public/news/images/:filename" },
       { source: "/api/public/feedbacks", destination: apiOrigin + "/public/feedbacks" },
+      { source: "/api/admin/post-images/:filename", destination: apiOrigin + "/uploads/post-images/:filename" },
+      { source: "/api/admin/resolution-files/:filename", destination: apiOrigin + "/uploads/resolutions/:filename" },
+      { source: "/api/admin/notifications", destination: apiOrigin + "/admin/notifications" },
       ...["users", "categories", "posts", "feedbacks", "resolutions", "banners"].map((resource) => ({
         source: "/api/admin/" + resource + "/:path*",
         destination: apiOrigin + "/" + resource + "/:path*",

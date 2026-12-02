@@ -29,6 +29,30 @@
 .attachments { display: flex; align-items: start; flex-wrap: wrap; gap: .7rem; }
 .attachments img { width: 8rem; height: 6rem; object-fit: cover; border-radius: .4rem; }
 .column { display: grid; gap: .7rem; min-width: 0; }
+.assetPanel { display: flex; justify-content: space-between; align-items: start; gap: 1rem; flex-wrap: wrap; padding: 1rem; border: 1px dashed var(--line); border-radius: .6rem; background: var(--paper); }
+.assetPanel h3 { color: var(--brand-ink); font-size: 1rem; }
+.assetPicker { position: relative; display: flex; align-items: center; gap: .45rem; min-height: 44px; padding: .5rem .75rem; border: 1px solid var(--line); border-radius: .4rem; background: var(--surface); cursor: pointer; }
+.assetPicker:focus-within { outline: 3px solid var(--focus); outline-offset: 2px; }
+.assetPicker svg { width: 17px; height: 17px; }
+.assetPicker input { position: absolute; inset: 0; width: 100%; opacity: 0; cursor: pointer; }
+.assetThumbnail { overflow: hidden; width: 8rem; height: 5rem; border-radius: .45rem; background: var(--paper); }
+.assetThumbnail img { width: 100%; height: 100%; object-fit: contain; }
+.notifications { position: relative; }
+.bell { position: relative; display: grid; place-items: center; min-width: 44px; min-height: 44px; border-radius: .45rem; border: 1px solid var(--line); background: var(--surface); cursor: pointer; }
+.bell:hover { background: var(--hover); }
+.badge { position: absolute; top: -.35rem; right: -.35rem; min-width: 1.2rem; padding: 0 .24rem; border-radius: 1rem; color: white; background: var(--deep-red); border: 2px solid var(--surface); font: 700 .72rem/1.1rem system-ui; }
+.notificationPanel { position: absolute; z-index: 4; top: calc(100% + .65rem); right: 0; width: 22rem; max-width: calc(100vw - 2rem); border: 1px solid var(--line); border-radius: .65rem; background: var(--surface); box-shadow: 0 12px 34px #20101c25; }
+.notificationHeader { display: flex; align-items: start; justify-content: space-between; gap: .7rem; padding: .85rem; border-bottom: 1px solid var(--line); }
+.notificationHeader h2 { font-size: 1.05rem; }
+.notificationHeader p, .noticeList time { color: var(--muted); font-size: .8rem; }
+.notificationHeader button { border: 0; color: var(--red); background: transparent; cursor: pointer; font-size: .85rem; }
+.notificationHeader button:hover, .noticeFooter:hover { text-decoration: underline; }
+.noticeList { display: grid; max-height: min(22rem, 50vh); overflow-y: auto; list-style: none; margin: 0; padding: 0; }
+.noticeList a { display: grid; gap: .12rem; padding: .65rem .85rem; border-bottom: 1px solid var(--line); overflow-wrap: anywhere; }
+.noticeList a[data-unread="true"] { background: var(--hover); font-weight: 650; }
+.noticeList a:hover { text-decoration: underline; }
+.noticeEmpty, .noticeFooter { padding: .75rem .85rem; }
+.noticeFooter { display: block; color: var(--red); }
 @media (max-width: 48rem) {
   .shell { grid-template-columns: minmax(0, 1fr); }
   .sidebar { padding: .7rem 1rem; gap: .5rem; }
@@ -36,4 +60,5 @@
   .navigation { display: none; }
   .navigation[data-open="true"] { display: grid; }
   .siteLink { padding-block: .15rem; min-height: 34px; }
+  .notificationPanel { position: fixed; top: 5.25rem; inset-inline: 1rem; width: auto; }
 }

@@ -7,6 +7,7 @@ import Icon from "@/app/components/ui-icon";
 import forms from "@/app/components/forms.module.css";
 import { adminLoginHref, logout, type Session, withSession } from "@/app/session-api";
 import { adminNavigation } from "./admin-navigation";
+import AdminNotifications from "./admin-notifications";
 import styles from "./admin.module.css";
 
 export default function AdminShell({ children }: { children: ReactNode }) {
@@ -81,6 +82,7 @@ export default function AdminShell({ children }: { children: ReactNode }) {
       </aside>
       <div className={styles.workspace}>
         <header className={styles.topbar}>
+          <AdminNotifications accountId={session.id} />
           <span>{session.full_name}</span>
           <button type="button" className={forms.secondary} disabled={signingOut} onClick={signOut}>Đăng xuất</button>
         </header>
