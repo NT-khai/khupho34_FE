@@ -1,5 +1,5 @@
-.shell { display: grid; grid-template-columns: 15rem minmax(0, 1fr); min-height: 100vh; background: var(--paper); color: var(--ink); }
-.sidebar { display: flex; flex-direction: column; gap: 1.3rem; background: light-dark(#461321, #260d17); color: #fff5f3; padding: 1.4rem .9rem; border-right: 1px solid light-dark(transparent, var(--line)); }
+.shell { display: flex; min-height: 100vh; background: var(--paper); color: var(--ink); }
+.sidebar { display: flex; flex: 0 0 15rem; flex-direction: column; gap: 1.3rem; background: light-dark(#461321, #260d17); color: #fff5f3; padding: 1.4rem .9rem; border-right: 1px solid light-dark(transparent, var(--line)); }
 .sidebarHeader { display: flex; align-items: center; justify-content: space-between; }
 .brand { font-size: 1.25rem; font-weight: 750; padding-inline: .6rem; }
 .sidebar :focus-visible { outline-color: var(--gold); }
@@ -9,11 +9,12 @@
 .navigation a:hover, .navigation a[aria-current="page"], .siteLink:hover { background: #ffffff1f; }
 .navigation svg { width: 20px; height: 20px; }
 .siteLink { color: #f7d3d8; }
-.workspace { min-width: 0; }
+.workspace { flex: 1; min-width: 0; }
 .topbar { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; padding: .65rem clamp(1rem, 4vw, 2.25rem); gap: .75rem 1rem; border-bottom: 1px solid var(--line); background: var(--surface); }
 .topbarLeft, .topbarRight { display: flex; align-items: center; gap: .75rem; }
+.topbarRight { flex-wrap: wrap; min-width: 0; }
 .topbarBadge { font-size: .85rem; font-weight: 650; color: var(--muted); }
-.topbarUser { font-weight: 600; }
+.topbarUser { font-weight: 600; overflow-wrap: anywhere; }
 .content { padding: clamp(1rem, 4vw, 2.25rem); }
 .content h1 { color: var(--brand-ink); margin-bottom: 1rem; font-size: clamp(1.65rem, 4vw, 2.25rem); }
 .shortcuts { display: grid; gap: .85rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr)); }
@@ -381,8 +382,8 @@
   font-size: .85rem;
 }
 @media (max-width: 48rem) {
-  .shell { grid-template-columns: minmax(0, 1fr); }
-  .sidebar { padding: .7rem 1rem; gap: .5rem; }
+  .shell { flex-direction: column; }
+  .sidebar { flex-basis: auto; padding: .7rem 1rem; gap: .5rem; border-right: 0; }
   .menuToggle { display: grid; }
   .navigation { display: none; }
   .navigation[data-open="true"] { display: grid; }

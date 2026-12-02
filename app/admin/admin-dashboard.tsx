@@ -454,7 +454,7 @@ export default function AdminDashboard() {
       )}
 
       {/* KPI Cards */}
-      <div className={styles.kpiGrid}>
+      <div className={styles.kpiCards}>
         <article className={styles.kpiCard}>
           <div className={styles.kpiTop}>
             <span className={styles.kpiLabel}>Người đang hoạt động</span>
@@ -562,7 +562,7 @@ export default function AdminDashboard() {
       </div>
 
       {/* Charts Row */}
-      <div className={styles.chartsGrid}>
+      <div className={styles.chartPanels}>
         <section
           className={styles.panel}
           aria-labelledby="chart-activity-title"
@@ -624,7 +624,7 @@ export default function AdminDashboard() {
       </div>
 
       {/* Category Engagement + Top Engaged Posts */}
-      <div className={styles.opsGrid}>
+      <div className={styles.detailPanels}>
         <section
           className={styles.panel}
           aria-labelledby="category-engagement-title"
@@ -729,80 +729,78 @@ export default function AdminDashboard() {
         </section>
       </div>
 
-      {/* Feedback Resolution Lists + Recent Activities */}
-      <div className={styles.opsGrid}>
-        <section className={styles.panel} aria-labelledby="feedback-ops-title">
-          <div className={styles.panelHeader}>
-            <div>
-              <h2 id="feedback-ops-title">Theo dõi phản ánh</h2>
-              <span className={styles.panelSub}>
-                Phân loại phản ánh chưa giải quyết và đã giải quyết
-              </span>
-            </div>
-            <div
-              className={styles.tabs}
-              role="tablist"
-              aria-label="Lọc trạng thái phản ánh"
-            >
-              <button
-                type="button"
-                role="tab"
-                aria-selected={feedbackTab === "unresolved"}
-                data-active={feedbackTab === "unresolved"}
-                className={styles.tabBtn}
-                onClick={() => setFeedbackTab("unresolved")}
-              >
-                Chưa giải quyết ({summary.feedbacks.unresolved})
-              </button>
-              <button
-                type="button"
-                role="tab"
-                aria-selected={feedbackTab === "resolved"}
-                data-active={feedbackTab === "resolved"}
-                className={styles.tabBtn}
-                onClick={() => setFeedbackTab("resolved")}
-              >
-                Đã giải quyết ({summary.feedbacks.resolved})
-              </button>
-            </div>
+      {/* Feedback Resolution Lists */}
+      <section className={styles.panel} aria-labelledby="feedback-ops-title">
+        <div className={styles.panelHeader}>
+          <div>
+            <h2 id="feedback-ops-title">Theo dõi phản ánh</h2>
+            <span className={styles.panelSub}>
+              Phân loại phản ánh chưa giải quyết và đã giải quyết
+            </span>
           </div>
+          <div
+            className={styles.tabs}
+            role="tablist"
+            aria-label="Lọc trạng thái phản ánh"
+          >
+            <button
+              type="button"
+              role="tab"
+              aria-selected={feedbackTab === "unresolved"}
+              data-active={feedbackTab === "unresolved"}
+              className={styles.tabBtn}
+              onClick={() => setFeedbackTab("unresolved")}
+            >
+              Chưa giải quyết ({summary.feedbacks.unresolved})
+            </button>
+            <button
+              type="button"
+              role="tab"
+              aria-selected={feedbackTab === "resolved"}
+              data-active={feedbackTab === "resolved"}
+              className={styles.tabBtn}
+              onClick={() => setFeedbackTab("resolved")}
+            >
+              Đã giải quyết ({summary.feedbacks.resolved})
+            </button>
+          </div>
+        </div>
 
-          {shownFeedbacks.length > 0 ? (
-            <ul className={styles.itemList}>
-              {shownFeedbacks.map((item) => (
-                <li key={item.id}>
-                  <Link
-                    href={`/admin/feedbacks?feedback=${item.id}`}
-                    className={styles.itemCard}
+        {shownFeedbacks.length > 0 ? (
+          <ul className={styles.itemList}>
+            {shownFeedbacks.map((item) => (
+              <li key={item.id}>
+                <Link
+                  href={`/admin/feedbacks?feedback=${item.id}`}
+                  className={styles.itemCard}
+                >
+                  <div className={styles.itemBody}>
+                    <strong>{item.title}</strong>
+                    <small>
+                      {item.senderName} · {item.location} ·{" "}
+                      {dateTimeFormat.format(new Date(item.timestamp))}
+                    </small>
+                  </div>
+                  <span
+                    className={`${styles.statusBadge} ${styles["status" + item.status]}`}
                   >
-                    <div className={styles.itemBody}>
-                      <strong>{item.title}</strong>
-                      <small>
-                        {item.senderName} · {item.location} ·{" "}
-                        {dateTimeFormat.format(new Date(item.timestamp))}
-                      </small>
-                    </div>
-                    <span
-                      className={`${styles.statusBadge} ${styles["status" + item.status]}`}
-                    >
-                      {statusLabels[item.status]}
-                    </span>
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          ) : (
-            <p className={styles.emptyText}>
-              {feedbackTab === "unresolved"
-                ? "Tuyệt vời! Hiện không còn phản ánh nào tồn đọng."
-                : "Chưa có phản ánh nào được đánh dấu đã giải quyết."}
-            </p>
-          )}
-          <Link href="/admin/feedbacks" className={styles.panelFooterLink}>
-            Mở trang xử lý phản ánh →
-          </Link>
-        </section>
-      </div>
+                    {statusLabels[item.status]}
+                  </span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <p className={styles.emptyText}>
+            {feedbackTab === "unresolved"
+              ? "Tuyệt vời! Hiện không còn phản ánh nào tồn đọng."
+              : "Chưa có phản ánh nào được đánh dấu đã giải quyết."}
+          </p>
+        )}
+        <Link href="/admin/feedbacks" className={styles.panelFooterLink}>
+          Mở trang xử lý phản ánh →
+        </Link>
+      </section>
     </section>
   );
 }
