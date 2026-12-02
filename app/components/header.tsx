@@ -2,6 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { Suspense } from "react";
 import { getLatestNews, getNewsCategories } from "../news-api";
+import HomeClock from "./home-clock";
 import Menu from "./menu";
 
 async function NewsMenu() {
@@ -39,6 +40,9 @@ export default function Header() {
             fallback={<div className="header-navigation" aria-hidden="true" />}
           >
             <NewsMenu />
+          </Suspense>
+          <Suspense fallback={null}>
+            <HomeClock />
           </Suspense>
         </div>
       </div>
