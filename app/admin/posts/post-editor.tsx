@@ -4,6 +4,7 @@ import Image from "next/image";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import Icon from "@/app/components/ui-icon";
 import forms from "@/app/components/forms.module.css";
+import { showToast } from "@/app/components/toast";
 import { adminRequest } from "../admin-request";
 import { postEditorForm, previewUrl, startingImages, type Author, type Category, type Post } from "./post-media";
 import styles from "./posts.module.css";
@@ -90,7 +91,9 @@ export default function PostEditor({ post, categories, authors, saved, cancel }:
       });
       saved(await response.json() as Post);
     } catch (failure) {
-      setError(failure instanceof Error ? failure.message : "Chưa lưu được bài viết.");
+      const msg = failure instanceof Error ? failure.message : "Chưa lưu được bài viết.";
+      setError(msg);
+      showToast(msg, "error");
     } finally {
       setBusy(false);
     }

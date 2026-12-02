@@ -4,6 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import Icon from "@/app/components/ui-icon";
+import { showToast } from "@/app/components/toast";
 import forms from "@/app/components/forms.module.css";
 import { adminRequest } from "../admin-request";
 import PostEditor from "./post-editor";
@@ -20,7 +21,6 @@ export default function PostsWorkspace() {
   const [removing, setRemoving] = useState<Post>();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
-  const [notice, setNotice] = useState("");
   const [query, setQuery] = useState("");
   const [reload, setReload] = useState(0);
 
@@ -48,7 +48,7 @@ export default function PostsWorkspace() {
       saved={(post) => {
         setPosts((current) => editor ? (current ?? []).map((row) => row.id === post.id ? post : row) : [post, ...(current ?? [])]);
         setEditor(undefined);
-        setNotice("Đã lưu bài viết.");
+        showToast("Đã lưu bài viết.", "success");
       }} />;
   }
 
@@ -60,13 +60,11 @@ export default function PostsWorkspace() {
 
   async function edit(post: Post) {
     setBusy(true);
-    setError("");
-    setNotice("");
     try {
       const response = await adminRequest("posts/" + post.id);
       setEditor(await response.json() as Post);
     } catch (failure) {
-      setError(failure instanceof Error ? failure.message : "Không mở được bài viết.");
+      showToast(failure instanceof Error ? failure.message : "Không mở được bài viết.", "error");
     } finally {
       setBusy(false);
     }
@@ -74,15 +72,13 @@ export default function PostsWorkspace() {
 
   async function remove(post: Post) {
     setBusy(true);
-    setError("");
-    setNotice("");
     try {
       await adminRequest("posts/" + post.id, { method: "DELETE" });
       setPosts((current) => current?.filter((row) => row.id !== post.id));
       setRemoving(undefined);
-      setNotice("Đã xóa bài viết.");
+      showToast("Đã xóa bài viết.", "success");
     } catch (failure) {
-      setError(failure instanceof Error ? failure.message : "Chưa xóa được bài viết.");
+      showToast(failure instanceof Error ? failure.message : "Chưa xóa được bài viết.", "error");
     } finally {
       setBusy(false);
     }
@@ -93,7 +89,7 @@ export default function PostsWorkspace() {
       <div className={styles.heading}>
         <h1 id="posts-title">Bài viết</h1>
         <button className={forms.primary} type="button" disabled={!posts || busy}
-          onClick={() => { setError(""); setNotice(""); setEditor(null); }}>
+          onClick={() => { setError(""); setEditor(null); }}>
           <Icon name="plus" /> Tạo bài viết
         </button>
       </div>
@@ -103,7 +99,6 @@ export default function PostsWorkspace() {
           onChange={(event) => setQuery(event.target.value)} placeholder="Tìm theo tiêu đề hoặc danh mục" />
       </label>
       {error && <p className={forms.error} role="alert">{error}</p>}
-      {notice && <p className={forms.success} role="status">{notice}</p>}
       {!posts && (error
         ? <button className={forms.secondary} type="button" onClick={() => { setError(""); setReload(reload + 1); }}>Tải lại</button>
         : <p role="status">Đang tải bài viết…</p>)}

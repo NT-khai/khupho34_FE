@@ -4,6 +4,8 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState, type ReactNode } from "react";
 import Icon from "@/app/components/ui-icon";
+import { showToast } from "@/app/components/toast";
+import ThemeToggle from "@/app/components/theme-toggle";
 import forms from "@/app/components/forms.module.css";
 import { adminLoginHref, logout, type Session, withSession } from "@/app/session-api";
 import { adminNavigation } from "./admin-navigation";
@@ -46,7 +48,7 @@ export default function AdminShell({ children }: { children: ReactNode }) {
       setSession(undefined);
       router.replace("/login");
     } catch {
-      setError("Chưa đăng xuất được. Vui lòng thử lại.");
+      showToast("Chưa đăng xuất được. Vui lòng thử lại.", "error");
     } finally {
       setSigningOut(false);
     }
@@ -82,9 +84,15 @@ export default function AdminShell({ children }: { children: ReactNode }) {
       </aside>
       <div className={styles.workspace}>
         <header className={styles.topbar}>
-          <AdminNotifications accountId={session.id} />
-          <span>{session.full_name}</span>
-          <button type="button" className={forms.secondary} disabled={signingOut} onClick={signOut}>Đăng xuất</button>
+          <div className={styles.topbarLeft}>
+            <span className={styles.topbarBadge}>Quản trị Khu phố 34</span>
+          </div>
+          <div className={styles.topbarRight}>
+            <ThemeToggle showLabel />
+            <AdminNotifications accountId={session.id} />
+            <span className={styles.topbarUser}>{session.full_name}</span>
+            <button type="button" className={forms.secondary} disabled={signingOut} onClick={signOut}>Đăng xuất</button>
+          </div>
         </header>
         <main className={styles.content}>
           {error && <p className={forms.error} role="alert">{error}</p>}

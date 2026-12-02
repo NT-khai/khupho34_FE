@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import Icon from "@/app/components/ui-icon";
+import { showToast } from "@/app/components/toast";
 import { withSession } from "@/app/session-api";
 import styles from "./admin.module.css";
 
@@ -83,6 +84,7 @@ export default function AdminNotifications({ accountId }: { accountId: string })
       socket.onmessage = (event) => {
         if (stopped || event.data !== '{"type":"feedback.created"}') return;
         pull();
+        showToast("Có phản ánh mới vừa được gửi.", "info");
         window.dispatchEvent(new Event("feedback-created"));
       };
       socket.onclose = () => {

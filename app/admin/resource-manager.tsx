@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { useSearchParams } from "next/navigation";
 import forms from "@/app/components/forms.module.css";
+import { showToast } from "@/app/components/toast";
 import { jsonHeaders } from "@/app/session-api";
 import { adminRequest } from "./admin-request";
 import type { Field, Resource } from "./resources";
@@ -79,7 +80,6 @@ export default function ResourceManager({ resource, path }: { resource: Resource
   const [editor, setEditor] = useState<Row | null>();
   const [confirm, setConfirm] = useState<Row>();
   const [error, setError] = useState("");
-  const [notice, setNotice] = useState("");
   const [busy, setBusy] = useState(false);
   const [revision, setRevision] = useState(0);
   const openedFeedback = useRef<string | null>(null);
@@ -117,8 +117,6 @@ export default function ResourceManager({ resource, path }: { resource: Resource
     event.preventDefault();
     const data = new FormData(event.currentTarget);
     setBusy(true);
-    setError("");
-    setNotice("");
     try {
       if (resource.upload && editor === null) {
         const files = data.getAll("images").filter((item): item is File => item instanceof File && item.size > 0);
@@ -152,11 +150,11 @@ export default function ResourceManager({ resource, path }: { resource: Resource
         });
         }
       }
-      setNotice("Đã lưu.");
+      showToast("Đã lưu.", "success");
       setEditor(undefined);
       setRevision((value) => value + 1);
     } catch (failure) {
-      setError(failure instanceof Error ? failure.message : "Chưa lưu được dữ liệu.");
+      showToast(failure instanceof Error ? failure.message : "Chưa lưu được dữ liệu.", "error");
     } finally {
       setBusy(false);
     }
@@ -165,16 +163,14 @@ export default function ResourceManager({ resource, path }: { resource: Resource
   async function remove() {
     if (!confirm) return;
     setBusy(true);
-    setError("");
-    setNotice("");
     try {
       await adminRequest(path + "/" + confirm.id, { method: "DELETE" });
       setConfirm(undefined);
       if (editor?.id === confirm.id) setEditor(undefined);
-      setNotice("Đã xóa.");
+      showToast("Đã xóa.", "success");
       setRevision((value) => value + 1);
     } catch (failure) {
-      setError(failure instanceof Error ? failure.message : "Chưa xóa được dữ liệu.");
+      showToast(failure instanceof Error ? failure.message : "Chưa xóa được dữ liệu.", "error");
     } finally {
       setBusy(false);
     }
@@ -184,11 +180,10 @@ export default function ResourceManager({ resource, path }: { resource: Resource
     <section className={styles.section}>
       <h1>{resource.title}</h1>
       {resource.allowCreate !== false && <button type="button" className={forms.primary} disabled={busy}
-        onClick={() => { setEditor(null); setError(""); setNotice(""); }}>
+        onClick={() => { setEditor(null); setError(""); }}>
         {resource.upload ? "Tải ảnh lên" : "Tạo mới"}
       </button>}
       {error && <p className={forms.error} role="alert">{error}</p>}
-      {notice && <p className={forms.success} role="status">{notice}</p>}
       {editor !== undefined && (
         <form className={forms.card} onSubmit={save} key={editor?.id ?? "new"}>
           <h2>{editor ? "Chỉnh sửa #" + editor.id : resource.upload ? "Tải ảnh bài viết" : "Tạo mới"}</h2>

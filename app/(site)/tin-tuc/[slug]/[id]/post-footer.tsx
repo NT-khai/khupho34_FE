@@ -2,6 +2,7 @@
 
 import { useEffect, useState, type FormEvent } from "react";
 import forms from "@/app/components/forms.module.css";
+import { showToast } from "@/app/components/toast";
 import Icon from "@/app/components/ui-icon";
 import { useStoredIds, writeStoredIds } from "@/app/components/use-stored-ids";
 import type { PublicComment } from "@/app/news-api";
@@ -138,6 +139,7 @@ export default function PostFooter({
       setContent("");
       setCommentError("");
       setCommentModalOpen(false);
+      showToast("Đã đăng bình luận của bạn.", "success");
     } catch {
       setCommentError("Không kết nối được với máy chủ. Vui lòng thử lại.");
     } finally {

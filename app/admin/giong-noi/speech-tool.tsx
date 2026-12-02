@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { adminLoginHref, jsonHeaders, withSession } from "@/app/session-api";
+import { showToast } from "@/app/components/toast";
 import styles from "./speech.module.css";
 
 type Download = { url: string; filename: string };
@@ -73,8 +74,13 @@ export default function SpeechTool() {
       };
       setDownload(result);
       downloadFile(result);
+      showToast("Đã tạo tệp giọng nói thành công.", "success");
     } catch {
-      if (!controller.signal.aborted) setError("Kết nối bị gián đoạn. Vui lòng thử lại.");
+      if (!controller.signal.aborted) {
+        const msg = "Kết nối bị gián đoạn. Vui lòng thử lại.";
+        setError(msg);
+        showToast(msg, "error");
+      }
     } finally {
       generation.current = null;
       if (!controller.signal.aborted) setGenerating(false);

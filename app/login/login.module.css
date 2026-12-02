@@ -1,5 +1,138 @@
-.page { display: grid; align-items: start; padding: clamp(2rem, 9vh, 6rem) 1rem; }
-.inner { width: min(100%, 28rem); display: grid; gap: 1.15rem; margin-inline: auto; }
-.inner h1 { color: var(--brand-ink); font-size: clamp(1.8rem, 4vw, 2.4rem); }
-.back { width: fit-content; color: var(--red); }
-.back:hover { text-decoration: underline; }
+.page {
+  position: relative;
+  isolation: isolate;
+  min-height: 100vh;
+  display: grid;
+  place-items: center;
+  padding: clamp(1.5rem, 5vh, 3.5rem) 1rem;
+  background:
+    radial-gradient(circle at 18% 15%, light-dark(#f6d2812e, #62142740), transparent 45%),
+    radial-gradient(circle at 82% 85%, light-dark(#871f3018, #49381f38), transparent 48%),
+    var(--paper);
+}
+
+.page::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background: url("/background.webp") center / cover no-repeat;
+  opacity: light-dark(.06, .08);
+  pointer-events: none;
+}
+
+.cardWrap {
+  width: min(100%, 27.5rem);
+  display: grid;
+  gap: 1.35rem;
+  padding: clamp(1.5rem, 4vw, 2.25rem);
+  border: 1px solid var(--line);
+  border-top: 4px solid var(--deep-red);
+  border-radius: 1rem;
+  background: var(--surface);
+  box-shadow: 0 20px 50px light-dark(#3b13221a, #0000005c);
+}
+
+.brandHeader {
+  display: grid;
+  justify-items: center;
+  text-align: center;
+  gap: .5rem;
+}
+
+.logoRing {
+  display: grid;
+  place-items: center;
+  padding: 6px;
+  border-radius: 50%;
+  border: 2px solid #d9aa53;
+  background: light-dark(#fff9ee, #2d1b24);
+  box-shadow: 0 6px 20px light-dark(#62142724, #00000050);
+}
+
+.logoRing img {
+  border-radius: 50%;
+  display: block;
+}
+
+.kicker {
+  font-size: .78rem;
+  font-weight: 700;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+  color: var(--red);
+}
+
+.brandHeader h1 {
+  color: var(--brand-ink);
+  font-size: clamp(1.5rem, 3.5vw, 1.85rem);
+  line-height: 1.2;
+}
+
+.subtitle {
+  color: var(--muted);
+  font-size: .92rem;
+}
+
+.form {
+  display: grid;
+  gap: 1rem;
+}
+
+.passwordWrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.passwordWrap input {
+  padding-right: 2.85rem;
+}
+
+.passwordToggle {
+  position: absolute;
+  right: .35rem;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border: 0;
+  border-radius: .35rem;
+  background: transparent;
+  color: var(--muted);
+  cursor: pointer;
+}
+
+.passwordToggle:hover {
+  background: var(--hover);
+  color: var(--brand-ink);
+}
+
+.passwordToggle svg {
+  width: 19px;
+  height: 19px;
+}
+
+.submitBtn {
+  width: 100%;
+  justify-self: stretch;
+  margin-top: .2rem;
+}
+
+.footerLinks {
+  display: flex;
+  justify-content: center;
+  padding-top: .45rem;
+  border-top: 1px solid var(--line);
+}
+
+.back {
+  color: var(--red);
+  font-size: .9rem;
+  font-weight: 600;
+}
+
+.back:hover {
+  text-decoration: underline;
+  text-underline-offset: .2em;
+}

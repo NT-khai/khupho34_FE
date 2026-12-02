@@ -16,6 +16,7 @@ export type Resource = {
   columns: readonly (readonly [string, string])[];
   upload?: boolean;
   allowCreate?: boolean;
+  pageSize?: number;
   asset?: Asset;
 };
 
@@ -27,38 +28,90 @@ export type Asset = {
   removable?: boolean;
 };
 
-const feedbackStatus = [["PENDING", "Chờ xử lý"], ["PROCESSING", "Đang xử lý"], ["RESOLVED", "Đã xử lý"]] as const;
-const bannerStatus = [["active", "Đang hiển thị"], ["off", "Đã tắt"]] as const;
-const roleOptions = [["USER", "Người dùng"], ["SUPER_ADMIN", "Quản trị viên"]] as const;
+const feedbackStatus = [
+  ["PENDING", "Chờ xử lý"],
+  ["PROCESSING", "Đang xử lý"],
+  ["RESOLVED", "Đã xử lý"],
+] as const;
+const bannerStatus = [
+  ["active", "Đang hiển thị"],
+  ["off", "Đã tắt"],
+] as const;
+const roleOptions = [
+  ["USER", "Người dùng"],
+  ["SUPER_ADMIN", "Quản trị viên"],
+] as const;
 
 export const resources = {
   categories: {
     title: "Danh mục",
-    asset: { field: "logoUrl", title: "Logo danh mục", kind: "image", removable: true },
-    columns: [["name", "Tên"], ["slug", "Slug"], ["logoUrl", "Logo"]],
-    fields: [
-      { name: "name", label: "Tên danh mục", required: true, max: 150 },
-      { name: "slug", label: "Slug (tự tạo khi để trống)", max: 150 },
+    asset: {
+      field: "logoUrl",
+      title: "Logo danh mục",
+      kind: "image",
+      removable: true,
+    },
+    columns: [
+      ["name", "Tên"],
+      ["slug", "Slug"],
+      ["logoUrl", "Logo"],
     ],
+    fields: [{ name: "name", label: "Tên danh mục", required: true, max: 150 }],
   },
   feedbacks: {
     title: "Phản ánh",
     allowCreate: false,
-    columns: [["title", "Tiêu đề"], ["senderName", "Người gửi"], ["location", "Vị trí"], ["status", "Trạng thái"]],
+    columns: [
+      ["title", "Tiêu đề"],
+      ["senderName", "Người gửi"],
+      ["location", "Vị trí"],
+      ["status", "Trạng thái"],
+    ],
     fields: [
       { name: "title", label: "Tiêu đề", required: true, max: 255 },
       { name: "senderName", label: "Họ và tên", required: true, max: 150 },
-      { name: "senderPhone", label: "Số điện thoại", required: true, type: "tel", max: 40 },
+      {
+        name: "senderPhone",
+        label: "Số điện thoại",
+        required: true,
+        type: "tel",
+        max: 40,
+      },
       { name: "location", label: "Vị trí", required: true, max: 255 },
-      { name: "imageUrl", label: "Đường dẫn ảnh bổ sung", nullable: true, max: 500 },
-      { name: "status", label: "Trạng thái", options: feedbackStatus, initial: "PENDING" },
-      { name: "content", label: "Nội dung", type: "textarea", required: true, max: 16000 },
+      {
+        name: "imageUrl",
+        label: "Đường dẫn ảnh bổ sung",
+        nullable: true,
+        max: 500,
+      },
+      {
+        name: "status",
+        label: "Trạng thái",
+        options: feedbackStatus,
+        initial: "PENDING",
+      },
+      {
+        name: "content",
+        label: "Nội dung",
+        type: "textarea",
+        required: true,
+        max: 16000,
+      },
     ],
   },
   resolutions: {
     title: "Nghị quyết",
-    asset: { field: "pdfUrl", title: "Tệp nghị quyết", kind: "pdf", required: true },
-    columns: [["title", "Tiêu đề"], ["pdfUrl", "Tệp PDF"], ["issuedAt", "Ngày ban hành"]],
+    asset: {
+      field: "pdfUrl",
+      title: "Tệp nghị quyết",
+      kind: "pdf",
+      required: true,
+    },
+    columns: [
+      ["title", "Tiêu đề"],
+      ["pdfUrl", "Tệp PDF"],
+      ["issuedAt", "Ngày ban hành"],
+    ],
     fields: [
       { name: "title", label: "Tiêu đề", required: true, max: 255 },
       { name: "issuedAt", label: "Ngày ban hành (YYYY-MM-DD hoặc ISO 8601)" },
@@ -66,21 +119,60 @@ export const resources = {
   },
   banners: {
     title: "Banner",
-    asset: { field: "imageUrl", title: "Ảnh banner", kind: "image", required: true },
-    columns: [["imageUrl", "Ảnh"], ["linkUrl", "Liên kết"], ["status", "Trạng thái"], ["sortOrder", "Thứ tự"]],
+    asset: {
+      field: "imageUrl",
+      title: "Ảnh banner",
+      kind: "image",
+      required: true,
+    },
+    columns: [
+      ["imageUrl", "Ảnh"],
+      ["linkUrl", "Liên kết"],
+      ["status", "Trạng thái"],
+      ["sortOrder", "Thứ tự"],
+    ],
     fields: [
       { name: "linkUrl", label: "Liên kết đích", nullable: true, max: 500 },
-      { name: "status", label: "Trạng thái", options: bannerStatus, initial: "active" },
-      { name: "sortOrder", label: "Thứ tự", type: "number", min: 0, max: 4294967295, initial: "0" },
+      {
+        name: "status",
+        label: "Trạng thái",
+        options: bannerStatus,
+        initial: "active",
+      },
+      {
+        name: "sortOrder",
+        label: "Thứ tự",
+        type: "number",
+        min: 0,
+        max: 4294967295,
+        initial: "0",
+      },
     ],
   },
   users: {
     title: "Người dùng",
-    columns: [["fullName", "Họ và tên"], ["email", "Email"], ["role", "Vai trò"]],
+    columns: [
+      ["fullName", "Họ và tên"],
+      ["email", "Email"],
+      ["role", "Vai trò"],
+    ],
     fields: [
       { name: "fullName", label: "Họ và tên", required: true, max: 100 },
-      { name: "email", label: "Email", required: true, type: "email", max: 191 },
-      { name: "password", label: "Mật khẩu", required: true, type: "password", min: 12, max: 128 },
+      {
+        name: "email",
+        label: "Email",
+        required: true,
+        type: "email",
+        max: 191,
+      },
+      {
+        name: "password",
+        label: "Mật khẩu",
+        required: true,
+        type: "password",
+        min: 12,
+        max: 128,
+      },
       { name: "role", label: "Vai trò", options: roleOptions, initial: "USER" },
     ],
   },
@@ -89,19 +181,44 @@ export const resources = {
 export const postResources = {
   images: {
     title: "Ảnh bài viết",
-    columns: [["imageUrl", "Đường dẫn ảnh"], ["sortOrder", "Thứ tự"]],
+    columns: [
+      ["imageUrl", "Đường dẫn ảnh"],
+      ["sortOrder", "Thứ tự"],
+    ],
     fields: [
-      { name: "sortOrder", label: "Thứ tự", type: "number", min: 0, max: 4294967295 },
+      {
+        name: "sortOrder",
+        label: "Thứ tự",
+        type: "number",
+        min: 0,
+        max: 4294967295,
+      },
     ],
     upload: true,
   },
   comments: {
     title: "Bình luận bài viết",
-    columns: [["fullName", "Họ và tên"], ["phone", "Số điện thoại"], ["content", "Nội dung"]],
+    columns: [
+      ["fullName", "Họ và tên"],
+      ["phone", "Số điện thoại"],
+      ["content", "Nội dung"],
+    ],
     fields: [
       { name: "fullName", label: "Họ và tên", required: true, max: 150 },
-      { name: "phone", label: "Số điện thoại", required: true, type: "tel", max: 40 },
-      { name: "content", label: "Nội dung", required: true, type: "textarea", max: 16000 },
+      {
+        name: "phone",
+        label: "Số điện thoại",
+        required: true,
+        type: "tel",
+        max: 40,
+      },
+      {
+        name: "content",
+        label: "Nội dung",
+        required: true,
+        type: "textarea",
+        max: 16000,
+      },
     ],
   },
 } satisfies Record<string, Resource>;

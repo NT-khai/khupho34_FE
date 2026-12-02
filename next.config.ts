@@ -24,6 +24,7 @@ const nextConfig: NextConfig = {
       { source: "/api/admin/post-images/:filename", destination: apiOrigin + "/uploads/post-images/:filename" },
       { source: "/api/admin/resolution-files/:filename", destination: apiOrigin + "/uploads/resolutions/:filename" },
       { source: "/api/admin/notifications", destination: apiOrigin + "/admin/notifications" },
+      { source: "/api/admin/dashboard", destination: apiOrigin + "/admin/dashboard" },
       ...["users", "categories", "posts", "feedbacks", "resolutions", "banners"].map((resource) => ({
         source: "/api/admin/" + resource + "/:path*",
         destination: apiOrigin + "/" + resource + "/:path*",
