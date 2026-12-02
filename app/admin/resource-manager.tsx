@@ -105,6 +105,12 @@ function displayValue(key: string, row: Row, fields: readonly Field[]) {
   return String(value);
 }
 
+function openEditorDialog(dialog: HTMLDialogElement | null) {
+  if (!dialog) return;
+  dialog.showModal();
+  return () => dialog.close();
+}
+
 export default function ResourceManager({
   resource,
   path,
@@ -114,6 +120,7 @@ export default function ResourceManager({
 }) {
   const [page, setPage] = useState(1);
   const [editor, setEditor] = useState<Row | null>();
+  const [editorError, setEditorError] = useState("");
   const [confirm, setConfirm] = useState<Row>();
   const [busy, setBusy] = useState(false);
   const [revision, setRevision] = useState(0);
@@ -126,15 +133,15 @@ export default function ResourceManager({
   const rows = Array.isArray(data) ? data : pagination?.items;
   const banners = path === "banners";
   const resolutions = path === "resolutions";
+  const users = path === "users";
+  const editingUser = users && !!editor;
   const confirmName = confirm?.name ?? confirm?.fullName;
   const pageControls = pagination && (
     <AdminPagination
       page={pagination.page}
       totalPages={pagination.totalPages}
       total={pagination.total}
-      unit={
-        path === "users" ? "người dùng" : resolutions ? "nghị quyết" : "mục"
-      }
+      unit={users ? "người dùng" : resolutions ? "nghị quyết" : "mục"}
       disabled={busy || loading || !!confirm}
       onPageChange={setPage}
     />
@@ -143,6 +150,7 @@ export default function ResourceManager({
   async function save(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const data = new FormData(event.currentTarget);
+    setEditorError("");
     setBusy(true);
     try {
       if (resource.upload && editor === null) {
@@ -200,10 +208,10 @@ export default function ResourceManager({
       setEditor(undefined);
       setRevision((value) => value + 1);
     } catch (failure) {
-      showToast(
-        failure instanceof Error ? failure.message : "Chưa lưu được dữ liệu.",
-        "error",
-      );
+      const message =
+        failure instanceof Error ? failure.message : "Chưa lưu được dữ liệu.";
+      if (editingUser) setEditorError(message);
+      else showToast(message, "error");
     } finally {
       setBusy(false);
     }
@@ -253,6 +261,68 @@ export default function ResourceManager({
     }
   }
 
+  const editorForm = editor !== undefined && (
+    <form className={forms.card} onSubmit={save} key={editor?.id ?? "new"}>
+      <h2 id={editingUser ? "user-editor-title" : undefined}>
+        {editingUser
+          ? "Chỉnh sửa người dùng"
+          : editor
+            ? "Chỉnh sửa"
+            : resource.upload
+              ? "Tải ảnh bài viết"
+              : "Tạo mới"}
+      </h2>
+      {editingUser && editorError && (
+        <p className={forms.error} role="alert">
+          {editorError}
+        </p>
+      )}
+      <fieldset className={forms.stack} disabled={busy}>
+        {resource.upload && editor === null ? (
+          <label className={forms.field}>
+            Ảnh bài viết
+            <input
+              type="file"
+              name="images"
+              accept="image/*"
+              multiple
+              required
+            />
+          </label>
+        ) : (
+          <div className={forms.grid}>
+            {resource.fields.map((field) => (
+              <EditorField key={field.name} field={field} row={editor} />
+            ))}
+          </div>
+        )}
+        {resource.asset && (
+          <ResourceAsset
+            asset={resource.asset}
+            value={
+              typeof editor?.[resource.asset.field] === "string"
+                ? String(editor[resource.asset.field])
+                : null
+            }
+            creating={editor === null}
+          />
+        )}
+        <div className={forms.actions}>
+          <button type="submit" className={forms.primary}>
+            {busy ? "Đang lưu…" : "Lưu"}
+          </button>
+          <button
+            type="button"
+            className={forms.secondary}
+            onClick={() => setEditor(undefined)}
+          >
+            Hủy
+          </button>
+        </div>
+      </fieldset>
+    </form>
+  );
+
   return (
     <section className={styles.section}>
       <h1>{resource.title}</h1>
@@ -271,59 +341,20 @@ export default function ResourceManager({
           {error}
         </p>
       )}
-      {editor !== undefined && (
-        <form className={forms.card} onSubmit={save} key={editor?.id ?? "new"}>
-          <h2>
-            {editor
-              ? "Chỉnh sửa"
-              : resource.upload
-                ? "Tải ảnh bài viết"
-                : "Tạo mới"}
-          </h2>
-          <fieldset className={forms.stack} disabled={busy}>
-            {resource.upload && editor === null ? (
-              <label className={forms.field}>
-                Ảnh bài viết
-                <input
-                  type="file"
-                  name="images"
-                  accept="image/*"
-                  multiple
-                  required
-                />
-              </label>
-            ) : (
-              <div className={forms.grid}>
-                {resource.fields.map((field) => (
-                  <EditorField key={field.name} field={field} row={editor} />
-                ))}
-              </div>
-            )}
-            {resource.asset && (
-              <ResourceAsset
-                asset={resource.asset}
-                value={
-                  typeof editor?.[resource.asset.field] === "string"
-                    ? String(editor[resource.asset.field])
-                    : null
-                }
-                creating={editor === null}
-              />
-            )}
-            <div className={forms.actions}>
-              <button type="submit" className={forms.primary}>
-                {busy ? "Đang lưu…" : "Lưu"}
-              </button>
-              <button
-                type="button"
-                className={forms.secondary}
-                onClick={() => setEditor(undefined)}
-              >
-                Hủy
-              </button>
-            </div>
-          </fieldset>
-        </form>
+      {editingUser ? (
+        <dialog
+          className={styles.editorDialog}
+          aria-labelledby="user-editor-title"
+          ref={openEditorDialog}
+          onCancel={(event) => {
+            event.preventDefault();
+            if (!busy) setEditor(undefined);
+          }}
+        >
+          {editorForm}
+        </dialog>
+      ) : (
+        editorForm
       )}
       {confirm && (
         <div className={forms.card} role="alert">
@@ -420,8 +451,12 @@ export default function ResourceManager({
                           <button
                             type="button"
                             className={forms.secondary}
+                            aria-haspopup={users ? "dialog" : undefined}
                             disabled={busy || loading}
-                            onClick={() => setEditor(row)}
+                            onClick={() => {
+                              setEditorError("");
+                              setEditor(row);
+                            }}
                           >
                             Sửa
                           </button>
