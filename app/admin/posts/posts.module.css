@@ -138,7 +138,8 @@
   padding: clamp(0.9rem, 2vw, 1.45rem);
   border: 1px solid var(--line);
   border-radius: 0.85rem;
-  background: var(--surface);
+  background: var(--form-surface);
+  backdrop-filter: var(--form-backdrop-filter);
 }
 .panel h2 {
   font-size: 1.2rem;

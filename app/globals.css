@@ -12,6 +12,21 @@
   --deep-red: #621427;
   --gold: #f6d281;
   --page-background: url("/background_trong_dong.jpg");
+  --form-surface: var(--surface);
+  --form-backdrop-filter: none;
+}
+
+@supports (backdrop-filter: blur(1px)) {
+  :root {
+    --form-surface: color-mix(in srgb, var(--surface) 76%, transparent);
+    --form-backdrop-filter: blur(14px);
+  }
+}
+@media (prefers-reduced-transparency: reduce) {
+  :root {
+    --form-surface: var(--surface);
+    --form-backdrop-filter: none;
+  }
 }
 
 :root[data-theme="light"] {
@@ -1766,6 +1781,10 @@ section[id] {
   box-shadow: 0 20px 44px #0000004d;
   display: grid;
   gap: 1rem;
+}
+.modal-card.comment-modal {
+  background: var(--form-surface);
+  backdrop-filter: var(--form-backdrop-filter);
 }
 .modal-header {
   display: flex;

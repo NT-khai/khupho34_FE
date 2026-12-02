@@ -6,6 +6,10 @@
   border-radius: 0.75rem;
   background: var(--surface);
 }
+form.card {
+  background: var(--form-surface);
+  backdrop-filter: var(--form-backdrop-filter);
+}
 .stack {
   display: grid;
   gap: 0.75rem;

@@ -13,7 +13,8 @@
   border: 1px solid var(--line);
   border-top: 4px solid var(--deep-red);
   border-radius: 1rem;
-  background: var(--surface);
+  background: var(--form-surface);
+  backdrop-filter: var(--form-backdrop-filter);
   box-shadow: 0 20px 50px light-dark(#3b13221a, #0000005c);
 }
 
