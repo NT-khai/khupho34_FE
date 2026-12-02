@@ -7,15 +7,21 @@ const nextConfig: NextConfig = {
   experimental: {
     agentFeedback: true,
     proxyTimeout: 190_000,
+    proxyClientMaxBodySize: "22mb",
   },
   async rewrites() {
     return [
-      ...["login", "me", "refresh"].map((action) => ({
+      ...["login", "me", "refresh", "logout"].map((action) => ({
         source: "/auth/" + action,
         destination: apiOrigin + "/auth/" + action,
       })),
       { source: "/api/speech", destination: apiOrigin + "/speech" },
       { source: "/api/public/news/images/:filename", destination: apiOrigin + "/public/news/images/:filename" },
+      { source: "/api/public/feedbacks", destination: apiOrigin + "/public/feedbacks" },
+      ...["users", "categories", "posts", "feedbacks", "resolutions", "banners"].map((resource) => ({
+        source: "/api/admin/" + resource + "/:path*",
+        destination: apiOrigin + "/" + resource + "/:path*",
+      })),
     ];
   },
   cacheComponents: true,
@@ -23,6 +29,7 @@ const nextConfig: NextConfig = {
   turbopack: {
     rules: {
       "*.css": {
+        condition: { not: { path: /\.module\.css$/ } },
         loaders: ["@tailwindcss/turbopack"],
         as: "*.css",
       },

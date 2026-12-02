@@ -1,10 +1,11 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import Icon from "../components/ui-icon";
+import Icon from "@/app/components/ui-icon";
+import FeedbackForm from "./feedback-form";
 
 export const metadata: Metadata = {
   title: "Phản ánh và góp ý | Khu phố 34",
-  description: "Hướng dẫn liên hệ để phản ánh và góp ý tại Khu phố 34, phường Thủ Đức.",
+  description: "Gửi phản ánh hoặc góp ý cho Khu phố 34, phường Thủ Đức.",
 };
 
 export default function FeedbackPage() {
@@ -19,6 +20,7 @@ export default function FeedbackPage() {
         <span className="icon-tile blue"><Icon name="chat" /></span>
         <h1>Phản ánh và góp ý</h1>
       </header>
+      <FeedbackForm />
       <section className="contact-panel" aria-labelledby="contact-title">
         <span className="icon-tile gold"><Icon name="pin" /></span>
         <div>

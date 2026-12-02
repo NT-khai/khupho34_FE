@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import NewsImage from "../../components/news-image";
-import NewsList, { NewsMessage } from "../../components/news-list";
-import { getCategoryNews } from "../../news-api";
+import NewsImage from "@/app/components/news-image";
+import NewsList, { NewsMessage } from "@/app/components/news-list";
+import { getCategoryNews } from "@/app/news-api";
 
 type NewsPageProps = PageProps<"/tin-tuc/[slug]">;
 

@@ -1,26 +1,12 @@
 "use client";
 
 import { useEffect, useRef, useState, type FormEvent } from "react";
+import { adminLoginHref, jsonHeaders, withSession } from "@/app/session-api";
 import styles from "./speech.module.css";
 
-type Session = { role: string; full_name: string };
 type Download = { url: string; filename: string };
 
 const maxChars = 20_000;
-const jsonHeaders = { "Content-Type": "application/json" };
-
-async function withSession(url: string, options: RequestInit = {}) {
-  const response = await fetch(url, { ...options, cache: "no-store" });
-  if (response.status !== 401) return response;
-
-  const refresh = await fetch("/auth/refresh", {
-    method: "POST",
-    cache: "no-store",
-    signal: options.signal,
-  });
-  return refresh.ok ? fetch(url, { ...options, cache: "no-store" }) : response;
-}
-
 function downloadFile(download: Download) {
   const link = document.createElement("a");
   link.href = download.url;
@@ -31,9 +17,6 @@ function downloadFile(download: Download) {
 }
 
 export default function SpeechTool() {
-  const [session, setSession] = useState<Session | null>(null);
-  const [checking, setChecking] = useState(true);
-  const [signingIn, setSigningIn] = useState(false);
   const [generating, setGenerating] = useState(false);
   const [text, setText] = useState("");
   const [voice, setVoice] = useState("vi-VN-HoaiMyNeural");
@@ -43,55 +26,11 @@ export default function SpeechTool() {
   const [download, setDownload] = useState<Download | null>(null);
   const generation = useRef<AbortController | null>(null);
 
-  useEffect(() => {
-    const controller = new AbortController();
-    withSession("/auth/me", { signal: controller.signal })
-      .then(async (response) => {
-        if (response.ok) setSession(await response.json() as Session);
-        else if (response.status !== 401) setError("Không thể kiểm tra phiên đăng nhập.");
-      })
-      .catch(() => {
-        if (!controller.signal.aborted) setError("Không kết nối được với máy chủ.");
-      })
-      .finally(() => {
-        if (!controller.signal.aborted) setChecking(false);
-      });
-    return () => {
-      controller.abort();
-      generation.current?.abort();
-    };
-  }, []);
+  useEffect(() => () => generation.current?.abort(), []);
 
   useEffect(() => () => {
     if (download) URL.revokeObjectURL(download.url);
   }, [download]);
-
-  async function signIn(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    const form = new FormData(event.currentTarget);
-    setError("");
-    setSigningIn(true);
-    try {
-      const response = await fetch("/auth/login", {
-        method: "POST",
-        headers: jsonHeaders,
-        body: JSON.stringify({ email: form.get("email"), password: form.get("password") }),
-      });
-      if (response.ok) {
-        setSession(await response.json() as Session);
-      } else if (response.status === 400 || response.status === 401) {
-        setError("Email hoặc mật khẩu không đúng.");
-      } else if (response.status === 429) {
-        setError("Bạn đã thử đăng nhập quá nhiều lần. Vui lòng thử lại sau.");
-      } else {
-        setError("Chưa thể đăng nhập. Vui lòng thử lại.");
-      }
-    } catch {
-      setError("Không kết nối được với máy chủ.");
-    } finally {
-      setSigningIn(false);
-    }
-  }
 
   async function generate(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -112,8 +51,7 @@ export default function SpeechTool() {
         signal: controller.signal,
       });
       if (response.status === 401 || response.status === 403) {
-        setSession(null);
-        setError("Phiên quản trị đã hết hạn. Vui lòng đăng nhập lại.");
+        window.location.assign(adminLoginHref(window.location.pathname, response.status === 403));
         return;
       }
       const expectedType = merge ? "audio/mpeg" : "application/zip";
@@ -141,30 +79,6 @@ export default function SpeechTool() {
       generation.current = null;
       if (!controller.signal.aborted) setGenerating(false);
     }
-  }
-
-  if (checking) return <p role="status">Đang kiểm tra phiên đăng nhập…</p>;
-
-  if (!session || session.role !== "SUPER_ADMIN") {
-    return (
-      <form className={styles.login} onSubmit={signIn}>
-        <p>{session
-          ? "Tài khoản này không có quyền sử dụng công cụ. Hãy đăng nhập bằng tài khoản quản trị."
-          : "Đăng nhập bằng tài khoản quản trị để tạo giọng nói."}</p>
-        <label className={styles.field}>
-          Email
-          <input name="email" type="email" autoComplete="username" required />
-        </label>
-        <label className={styles.field}>
-          Mật khẩu
-          <input name="password" type="password" autoComplete="current-password" required />
-        </label>
-        {error && <p className={styles.error} role="alert">{error}</p>}
-        <button className={styles.primary} disabled={signingIn}>
-          {signingIn ? "Đang đăng nhập…" : "Đăng nhập"}
-        </button>
-      </form>
-    );
   }
 
   return (

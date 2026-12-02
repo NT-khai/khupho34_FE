@@ -1,0 +1,5 @@
+.page { display: grid; align-items: start; padding: clamp(2rem, 9vh, 6rem) 1rem; }
+.inner { width: min(100%, 28rem); display: grid; gap: 1.15rem; margin-inline: auto; }
+.inner h1 { color: var(--brand-ink); font-size: clamp(1.8rem, 4vw, 2.4rem); }
+.back { width: fit-content; color: var(--red); }
+.back:hover { text-decoration: underline; }

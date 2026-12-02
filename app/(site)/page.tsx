@@ -1,10 +1,10 @@
 ﻿import Image from "next/image";
 import Link from "next/link";
 import { Suspense } from "react";
-import NewsList, { NewsMessage } from "./components/news-list";
-import OrganizationLinks from "./components/organization-links";
-import Icon from "./components/ui-icon";
-import { getLatestNews } from "./news-api";
+import NewsList, { NewsMessage } from "@/app/components/news-list";
+import OrganizationLinks from "@/app/components/organization-links";
+import Icon from "@/app/components/ui-icon";
+import { getLatestNews } from "@/app/news-api";
 
 const sections = [
   { href: "#thong-bao", icon: "bell", tone: "red", title: "Thông báo", text: "Cập nhật tin tức và lịch hoạt động của khu phố." },

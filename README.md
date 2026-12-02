@@ -20,9 +20,22 @@ You can start editing the page by modifying `app/page.tsx`. The page auto-update
 
 This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
 
+## Administration and feedback
+
+Open /login and sign in with a SUPER_ADMIN account. The admin workspace
+at /admin has a sidebar for users, categories, posts, feedback,
+resolutions, banners, and speech. Post rows also link to their album and
+comment management pages.
+
+The public form at /phan-anh sends feedback to the API. Use a typed address
+or device GPS, and optionally choose files or capture photos with a supported
+mobile camera. GPS requires a secure context and permission. Each feedback
+accepts up to 10 images under 2 MiB each. Administrators can view the
+attachments and update the processing status in /admin/feedbacks.
+
 ## Admin text to speech
 
-Open /admin/giong-noi and sign in as SUPER_ADMIN. Enter or paste the text
+Open /admin/giong-noi after signing in. Enter or paste the text
 into the form, choose a voice and speed, and generate the audio. Once it is
 ready, the browser downloads the MP3 or ZIP and offers a link to download it
 again.

@@ -2,8 +2,8 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { Suspense } from "react";
-import { NewsMessage } from "../components/news-list";
-import OrganizationLinks from "../components/organization-links";
+import { NewsMessage } from "@/app/components/news-list";
+import OrganizationLinks from "@/app/components/organization-links";
 
 export const metadata: Metadata = {
   title: "Giới thiệu Khu phố 34 | Phường Thủ Đức",

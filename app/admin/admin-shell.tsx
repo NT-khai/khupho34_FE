@@ -1,0 +1,94 @@
+"use client";
+
+import Link from "next/link";
+import { usePathname, useRouter } from "next/navigation";
+import { useEffect, useState, type ReactNode } from "react";
+import Icon from "@/app/components/ui-icon";
+import forms from "@/app/components/forms.module.css";
+import { adminLoginHref, logout, type Session, withSession } from "@/app/session-api";
+import { adminNavigation } from "./admin-navigation";
+import styles from "./admin.module.css";
+
+export default function AdminShell({ children }: { children: ReactNode }) {
+  const pathname = usePathname();
+  const router = useRouter();
+  const [session, setSession] = useState<Session>();
+  const [error, setError] = useState("");
+  const [menuOpen, setMenuOpen] = useState(false);
+  const [signingOut, setSigningOut] = useState(false);
+
+  useEffect(() => {
+    const controller = new AbortController();
+    withSession("/auth/me", { signal: controller.signal })
+      .then(async (response) => {
+        if (controller.signal.aborted) return;
+        if (response.status === 401) router.replace(adminLoginHref(window.location.pathname));
+        else if (!response.ok) setError("Không thể kiểm tra phiên đăng nhập.");
+        else {
+          const account = await response.json() as Session;
+          if (controller.signal.aborted) return;
+          if (account.role !== "SUPER_ADMIN") router.replace(adminLoginHref(window.location.pathname, true));
+          else setSession(account);
+        }
+      })
+      .catch(() => {
+        if (!controller.signal.aborted) setError("Không kết nối được với máy chủ.");
+      });
+    return () => controller.abort();
+  }, [router]);
+
+  async function signOut() {
+    setSigningOut(true);
+    setError("");
+    try {
+      if (!(await logout()).ok) throw new Error("Logout failed");
+      setSession(undefined);
+      router.replace("/login");
+    } catch {
+      setError("Chưa đăng xuất được. Vui lòng thử lại.");
+    } finally {
+      setSigningOut(false);
+    }
+  }
+
+  if (!session) return (
+    <main className="container loading">
+      {error ? <p role="alert">{error} <Link href="/login">Về trang đăng nhập</Link></p>
+        : <p role="status">Đang kiểm tra phiên đăng nhập…</p>}
+    </main>
+  );
+
+  return (
+    <div className={styles.shell}>
+      <aside className={styles.sidebar}>
+        <div className={styles.sidebarHeader}>
+          <Link href="/admin" className={styles.brand}>Khu phố 34</Link>
+          <button className={styles.menuToggle} type="button" aria-controls="admin-nav"
+            aria-expanded={menuOpen} aria-label={menuOpen ? "Đóng menu" : "Mở menu"}
+            onClick={() => setMenuOpen(!menuOpen)}>
+            <Icon name={menuOpen ? "close" : "menu"} />
+          </button>
+        </div>
+        <nav id="admin-nav" className={styles.navigation} data-open={menuOpen} aria-label="Điều hướng quản trị">
+          {adminNavigation.map(({ path, label, icon }) => (
+            <Link key={path} href={path} onNavigate={() => setMenuOpen(false)}
+              aria-current={(pathname === path || (path !== "/admin" && pathname.startsWith(path + "/"))) ? "page" : undefined}>
+              <Icon name={icon} />{label}
+            </Link>
+          ))}
+        </nav>
+        <Link className={styles.siteLink} href="/">← Xem website</Link>
+      </aside>
+      <div className={styles.workspace}>
+        <header className={styles.topbar}>
+          <span>{session.full_name}</span>
+          <button type="button" className={forms.secondary} disabled={signingOut} onClick={signOut}>Đăng xuất</button>
+        </header>
+        <main className={styles.content}>
+          {error && <p className={forms.error} role="alert">{error}</p>}
+          {children}
+        </main>
+      </div>
+    </div>
+  );
+}
