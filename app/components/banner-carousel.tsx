@@ -6,7 +6,11 @@ import { useEffect, useState } from "react";
 import { newsImageSrc, safeLinkHref, type PublicBanner } from "../news-api";
 import Icon from "./ui-icon";
 
-export default function BannerCarousel({ banners }: { banners: PublicBanner[] }) {
+export default function BannerCarousel({
+  banners,
+}: {
+  banners: PublicBanner[];
+}) {
   const valid = banners
     .map((banner) => ({
       ...banner,
@@ -23,7 +27,9 @@ export default function BannerCarousel({ banners }: { banners: PublicBanner[] })
 
   useEffect(() => {
     if (count <= 1 || paused) return;
-    const prefersReduced = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+    const prefersReduced = window.matchMedia?.(
+      "(prefers-reduced-motion: reduce)",
+    ).matches;
     if (prefersReduced) return;
     const timer = setInterval(() => {
       setIndex((current) => (current + 1) % count);
@@ -65,7 +71,12 @@ export default function BannerCarousel({ banners }: { banners: PublicBanner[] })
                       {image}
                     </Link>
                   ) : (
-                    <a href={item.href} target="_blank" rel="noreferrer" className="banner-link">
+                    <a
+                      href={item.href}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="banner-link"
+                    >
                       {image}
                     </a>
                   )
@@ -83,7 +94,9 @@ export default function BannerCarousel({ banners }: { banners: PublicBanner[] })
               type="button"
               className="banner-control banner-prev"
               aria-label="Banner trước"
-              onClick={() => setIndex((current) => (current - 1 + count) % count)}
+              onClick={() =>
+                setIndex((current) => (current - 1 + count) % count)
+              }
             >
               <Icon name="chevronLeft" />
             </button>
@@ -95,7 +108,11 @@ export default function BannerCarousel({ banners }: { banners: PublicBanner[] })
             >
               <Icon name="chevronRight" />
             </button>
-            <div className="banner-dots" role="tablist" aria-label="Chọn banner">
+            <div
+              className="banner-dots"
+              role="tablist"
+              aria-label="Chọn banner"
+            >
               {valid.map((item, itemIndex) => (
                 <button
                   key={item.id}

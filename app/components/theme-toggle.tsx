@@ -2,7 +2,11 @@
 
 import Icon from "./ui-icon";
 
-export default function ThemeToggle({ showLabel = false }: { showLabel?: boolean }) {
+export default function ThemeToggle({
+  showLabel = false,
+}: {
+  showLabel?: boolean;
+}) {
   function toggleTheme() {
     const root = document.documentElement;
     const isDark = root.dataset.theme
@@ -20,7 +24,9 @@ export default function ThemeToggle({ showLabel = false }: { showLabel?: boolean
 
   return (
     <button
-      className={showLabel ? "theme-toggle theme-toggle-labeled" : "theme-toggle"}
+      className={
+        showLabel ? "theme-toggle theme-toggle-labeled" : "theme-toggle"
+      }
       type="button"
       aria-label="Đổi giao diện sáng hoặc tối"
       title="Đổi giao diện sáng hoặc tối"

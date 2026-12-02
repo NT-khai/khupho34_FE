@@ -6,7 +6,7 @@ import { showToast } from "@/app/components/toast";
 import { jsonHeaders } from "@/app/session-api";
 import { adminRequest } from "./admin-request";
 import AdminPagination from "./admin-pagination";
-import type { Field, Resource } from "./resources";
+import { bannerStatus, type Field, type Resource } from "./resources";
 import ResourceAsset, { AssetDisplay } from "./resource-asset";
 import ResolutionsWorkspace from "./resolutions-workspace";
 import styles from "./admin.module.css";
@@ -15,15 +15,19 @@ import { useAdminList, type AdminPage } from "./use-admin-list";
 type RecordValue = string | number | string[] | null;
 export type Row = { id: string } & Record<string, RecordValue>;
 
-
 function fieldValue(field: Field, row: Row | null) {
   if (field.type === "password") return "";
   const value = row?.[field.name];
-  if (value === undefined || value === null) return row ? "" : field.initial ?? "";
+  if (value === undefined || value === null)
+    return row ? "" : (field.initial ?? "");
   return Array.isArray(value) ? value.join("\n") : String(value);
 }
 
-function buildBody(form: FormData, fields: readonly Field[], original: Row | null) {
+function buildBody(
+  form: FormData,
+  fields: readonly Field[],
+  original: Row | null,
+) {
   const body: Record<string, RecordValue> = {};
   for (const field of fields) {
     const raw = String(form.get(field.name) ?? "");
@@ -47,19 +51,40 @@ function EditorField({ field, row }: { field: Field; row: Row | null }) {
       {field.label}
       {options ? (
         <select name={field.name} defaultValue={value} required={required}>
-          <option value="">{field.name === "authorId" && !row ? "Admin đang đăng nhập" : "— Chọn —"}</option>
-          {value && !options.some(([key]) => key === value) && <option value={value}>{value}</option>}
-          {options.map(([key, label]) => <option key={key} value={key}>{label}</option>)}
+          <option value="">
+            {field.name === "authorId" && !row
+              ? "Admin đang đăng nhập"
+              : "— Chọn —"}
+          </option>
+          {value && !options.some(([key]) => key === value) && (
+            <option value={value}>{value}</option>
+          )}
+          {options.map(([key, label]) => (
+            <option key={key} value={key}>
+              {label}
+            </option>
+          ))}
         </select>
       ) : field.type === "textarea" ? (
-        <textarea name={field.name} rows={4} defaultValue={value} required={required} maxLength={field.max} />
+        <textarea
+          name={field.name}
+          rows={4}
+          defaultValue={value}
+          required={required}
+          maxLength={field.max}
+        />
       ) : (
-        <input name={field.name} type={field.type ?? "text"} defaultValue={value} required={required}
+        <input
+          name={field.name}
+          type={field.type ?? "text"}
+          defaultValue={value}
+          required={required}
           min={field.type === "number" ? field.min : undefined}
           max={field.type === "number" ? field.max : undefined}
           minLength={field.type !== "number" ? field.min : undefined}
           maxLength={field.type !== "number" ? field.max : undefined}
-          autoComplete={field.type === "password" ? "new-password" : undefined} />
+          autoComplete={field.type === "password" ? "new-password" : undefined}
+        />
       )}
     </label>
   );
@@ -70,26 +95,49 @@ function displayValue(key: string, row: Row, fields: readonly Field[]) {
   if (value === null || value === undefined || value === "") return "—";
   const field = fields.find((entry) => entry.name === key);
   const options = field?.options;
-  if (options) return options.find(([id]) => id === value)?.[1] ?? String(value);
-  if ((key === "publishedAt" || key === "issuedAt") && typeof value === "string") return value.slice(0, 10);
+  if (options)
+    return options.find(([id]) => id === value)?.[1] ?? String(value);
+  if (
+    (key === "publishedAt" || key === "issuedAt") &&
+    typeof value === "string"
+  )
+    return value.slice(0, 10);
   return String(value);
 }
 
-export default function ResourceManager({ resource, path }: { resource: Resource; path: string }) {
+export default function ResourceManager({
+  resource,
+  path,
+}: {
+  resource: Resource;
+  path: string;
+}) {
   const [page, setPage] = useState(1);
   const [editor, setEditor] = useState<Row | null>();
   const [confirm, setConfirm] = useState<Row>();
   const [busy, setBusy] = useState(false);
   const [revision, setRevision] = useState(0);
   const { data, error, loading } = useAdminList<Row[] | AdminPage<Row>>(
-    resource.paginated ? `${path}?page=${page}` : path, revision, "Không tải được dữ liệu.",
+    resource.paginated ? `${path}?page=${page}` : path,
+    revision,
+    "Không tải được dữ liệu.",
   );
   const pagination = Array.isArray(data) ? undefined : data;
   const rows = Array.isArray(data) ? data : pagination?.items;
+  const banners = path === "banners";
   const resolutions = path === "resolutions";
-  const pageControls = pagination && <AdminPagination page={pagination.page} totalPages={pagination.totalPages}
-    total={pagination.total} unit={path === "users" ? "người dùng" : resolutions ? "nghị quyết" : "mục"}
-    disabled={busy || loading || !!confirm} onPageChange={setPage} />;
+  const pageControls = pagination && (
+    <AdminPagination
+      page={pagination.page}
+      totalPages={pagination.totalPages}
+      total={pagination.total}
+      unit={
+        path === "users" ? "người dùng" : resolutions ? "nghị quyết" : "mục"
+      }
+      disabled={busy || loading || !!confirm}
+      onPageChange={setPage}
+    />
+  );
 
   async function save(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -97,11 +145,23 @@ export default function ResourceManager({ resource, path }: { resource: Resource
     setBusy(true);
     try {
       if (resource.upload && editor === null) {
-        const files = data.getAll("images").filter((item): item is File => item instanceof File && item.size > 0);
-        if (!files.length || files.length > 10 || files.some((file) => file.size > 2 * 1024 * 1024)) {
+        const files = data
+          .getAll("images")
+          .filter(
+            (item): item is File => item instanceof File && item.size > 0,
+          );
+        if (
+          !files.length ||
+          files.length > 10 ||
+          files.some((file) => file.size > 2 * 1024 * 1024)
+        ) {
           throw new Error("Chọn từ 1 đến 10 ảnh, mỗi ảnh tối đa 2 MB.");
         }
-        await adminRequest(path, { method: "POST", headers: { "X-Requested-With": "XMLHttpRequest" }, body: data });
+        await adminRequest(path, {
+          method: "POST",
+          headers: { "X-Requested-With": "XMLHttpRequest" },
+          body: data,
+        });
       } else {
         const body = buildBody(data, resource.fields, editor ?? null);
         if (resource.asset) {
@@ -111,28 +171,61 @@ export default function ResourceManager({ resource, path }: { resource: Resource
           if (editor && !hasFile && !removing && !Object.keys(body).length) {
             throw new Error("Hãy thay đổi ít nhất một trường hoặc chọn tệp.");
           }
-          if (!editor && resource.asset.required && !hasFile) throw new Error("Hãy chọn tệp từ máy.");
+          if (!editor && resource.asset.required && !hasFile)
+            throw new Error("Hãy chọn tệp từ máy.");
           const multipart = new FormData();
           if (hasFile) multipart.append("file", file);
           if (removing) Object.assign(body, { removeFile: true });
           multipart.set("payload", JSON.stringify(body));
-          await adminRequest((editor ? path + "/" + editor.id : path) + "/editor", {
-            method: editor ? "PATCH" : "POST",
-            headers: { "X-Requested-With": "XMLHttpRequest" },
-            body: multipart,
-          });
+          await adminRequest(
+            (editor ? path + "/" + editor.id : path) + "/editor",
+            {
+              method: editor ? "PATCH" : "POST",
+              headers: { "X-Requested-With": "XMLHttpRequest" },
+              body: multipart,
+            },
+          );
         } else {
-        if (editor && !Object.keys(body).length) throw new Error("Hãy thay đổi ít nhất một trường.");
-        await adminRequest(editor ? path + "/" + editor.id : path, {
-          method: editor ? "PATCH" : "POST", headers: jsonHeaders, body: JSON.stringify(body),
-        });
+          if (editor && !Object.keys(body).length)
+            throw new Error("Hãy thay đổi ít nhất một trường.");
+          await adminRequest(editor ? path + "/" + editor.id : path, {
+            method: editor ? "PATCH" : "POST",
+            headers: jsonHeaders,
+            body: JSON.stringify(body),
+          });
         }
       }
       showToast("Đã lưu.", "success");
       setEditor(undefined);
       setRevision((value) => value + 1);
     } catch (failure) {
-      showToast(failure instanceof Error ? failure.message : "Chưa lưu được dữ liệu.", "error");
+      showToast(
+        failure instanceof Error ? failure.message : "Chưa lưu được dữ liệu.",
+        "error",
+      );
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function updateBannerStatus(row: Row, status: string) {
+    if (status === row.status || busy || loading || confirm) return;
+    setBusy(true);
+    try {
+      await adminRequest(path + "/" + row.id, {
+        method: "PATCH",
+        headers: jsonHeaders,
+        body: JSON.stringify({ status }),
+      });
+      setRevision((value) => value + 1);
+      showToast("Đã cập nhật trạng thái banner.", "success");
+    } catch (failure) {
+      showToast(
+        failure instanceof Error
+          ? failure.message
+          : "Chưa cập nhật được trạng thái banner.",
+        "error",
+      );
     } finally {
       setBusy(false);
     }
@@ -145,11 +238,15 @@ export default function ResourceManager({ resource, path }: { resource: Resource
       await adminRequest(path + "/" + confirm.id, { method: "DELETE" });
       setConfirm(undefined);
       if (editor?.id === confirm.id) setEditor(undefined);
-      if (pagination && rows?.length === 1) setPage(Math.max(1, pagination.page - 1));
+      if (pagination && rows?.length === 1)
+        setPage(Math.max(1, pagination.page - 1));
       showToast("Đã xóa.", "success");
       setRevision((value) => value + 1);
     } catch (failure) {
-      showToast(failure instanceof Error ? failure.message : "Chưa xóa được dữ liệu.", "error");
+      showToast(
+        failure instanceof Error ? failure.message : "Chưa xóa được dữ liệu.",
+        "error",
+      );
     } finally {
       setBusy(false);
     }
@@ -158,69 +255,192 @@ export default function ResourceManager({ resource, path }: { resource: Resource
   return (
     <section className={styles.section}>
       <h1>{resource.title}</h1>
-      {resource.allowCreate !== false && <button type="button" className={forms.primary} disabled={busy}
-        onClick={() => setEditor(null)}>
-        {resource.upload ? "Tải ảnh lên" : "Tạo mới"}
-      </button>}
-      {error && <p className={forms.error} role="alert">{error}</p>}
+      {resource.allowCreate !== false && (
+        <button
+          type="button"
+          className={forms.primary}
+          disabled={busy}
+          onClick={() => setEditor(null)}
+        >
+          {resource.upload ? "Tải ảnh lên" : "Tạo mới"}
+        </button>
+      )}
+      {error && (
+        <p className={forms.error} role="alert">
+          {error}
+        </p>
+      )}
       {editor !== undefined && (
         <form className={forms.card} onSubmit={save} key={editor?.id ?? "new"}>
-          <h2>{editor ? "Chỉnh sửa #" + editor.id : resource.upload ? "Tải ảnh bài viết" : "Tạo mới"}</h2>
+          <h2>
+            {editor
+              ? "Chỉnh sửa #" + editor.id
+              : resource.upload
+                ? "Tải ảnh bài viết"
+                : "Tạo mới"}
+          </h2>
           <fieldset className={forms.stack} disabled={busy}>
             {resource.upload && editor === null ? (
-              <label className={forms.field}>Ảnh bài viết<input type="file" name="images" accept="image/*" multiple required /></label>
+              <label className={forms.field}>
+                Ảnh bài viết
+                <input
+                  type="file"
+                  name="images"
+                  accept="image/*"
+                  multiple
+                  required
+                />
+              </label>
             ) : (
               <div className={forms.grid}>
-                {resource.fields.map((field) => <EditorField key={field.name} field={field} row={editor} />)}
+                {resource.fields.map((field) => (
+                  <EditorField key={field.name} field={field} row={editor} />
+                ))}
               </div>
             )}
-            {resource.asset && <ResourceAsset asset={resource.asset}
-              value={typeof editor?.[resource.asset.field] === "string" ? String(editor[resource.asset.field]) : null}
-              creating={editor === null} />}
+            {resource.asset && (
+              <ResourceAsset
+                asset={resource.asset}
+                value={
+                  typeof editor?.[resource.asset.field] === "string"
+                    ? String(editor[resource.asset.field])
+                    : null
+                }
+                creating={editor === null}
+              />
+            )}
             <div className={forms.actions}>
-              <button type="submit" className={forms.primary}>{busy ? "Đang lưu…" : "Lưu"}</button>
-              <button type="button" className={forms.secondary} onClick={() => setEditor(undefined)}>Hủy</button>
+              <button type="submit" className={forms.primary}>
+                {busy ? "Đang lưu…" : "Lưu"}
+              </button>
+              <button
+                type="button"
+                className={forms.secondary}
+                onClick={() => setEditor(undefined)}
+              >
+                Hủy
+              </button>
             </div>
           </fieldset>
         </form>
       )}
       {confirm && (
         <div className={forms.card} role="alert">
-          <p>{resolutions ? `Xóa nghị quyết “${confirm.title}”?` : `Xóa mục #${confirm.id}?`}</p>
+          <p>
+            {resolutions
+              ? `Xóa nghị quyết “${confirm.title}”?`
+              : banners
+                ? "Xóa banner đã chọn?"
+                : `Xóa mục #${confirm.id}?`}
+          </p>
           <div className={forms.actions}>
-            <button type="button" className={forms.primary} disabled={busy} onClick={remove}>Xác nhận xóa</button>
-            <button type="button" className={forms.secondary} disabled={busy} onClick={() => setConfirm(undefined)}>Hủy</button>
+            <button
+              type="button"
+              className={forms.primary}
+              disabled={busy}
+              onClick={remove}
+            >
+              Xác nhận xóa
+            </button>
+            <button
+              type="button"
+              className={forms.secondary}
+              disabled={busy}
+              onClick={() => setConfirm(undefined)}
+            >
+              Hủy
+            </button>
           </div>
         </div>
       )}
       {!rows && loading && <p role="status">Đang tải dữ liệu…</p>}
       {rows?.length === 0 && <p>Chưa có dữ liệu.</p>}
-      {!!rows?.length && (resolutions ? (
-        <ResolutionsWorkspace rows={rows} disabled={busy || loading || !!confirm} pagination={pageControls}
-          onEdit={setEditor} onRemove={setConfirm} />
-      ) : (
-        <div className={styles.tableWrap}>
-          <table className={styles.table}>
-            <thead><tr><th scope="col">ID</th>{resource.columns.map(([key, label]) => <th scope="col" key={key}>{label}</th>)}<th scope="col">Thao tác</th></tr></thead>
-            <tbody>{rows.map((row) => (
-              <tr key={row.id}>
-                <td>{row.id}</td>
-                {resource.columns.map(([key]) => <td key={key}>
-                  {resource.asset?.field === key
-                    ? <AssetDisplay asset={resource.asset} value={typeof row[key] === "string" ? row[key] : null} />
-                    : displayValue(key, row, resource.fields)}
-                </td>)}
-                <td className={styles.rowActions}>
-                  <div className={forms.actions}>
-                    <button type="button" className={forms.secondary} disabled={busy || loading} onClick={() => setEditor(row)}>Sửa</button>
-                    <button type="button" className={forms.secondary} disabled={busy || loading} onClick={() => setConfirm(row)}>Xóa</button>
-                  </div>
-                </td>
-              </tr>
-            ))}</tbody>
-          </table>
-        </div>
-      ))}
+      {!!rows?.length &&
+        (resolutions ? (
+          <ResolutionsWorkspace
+            rows={rows}
+            disabled={busy || loading || !!confirm}
+            pagination={pageControls}
+            onEdit={setEditor}
+            onRemove={setConfirm}
+          />
+        ) : (
+          <div className={styles.tableWrap}>
+            <table className={styles.table}>
+              <thead>
+                <tr>
+                  {!banners && <th scope="col">ID</th>}
+                  {resource.columns.map(([key, label]) => (
+                    <th scope="col" key={key}>
+                      {label}
+                    </th>
+                  ))}
+                  <th scope="col">Thao tác</th>
+                </tr>
+              </thead>
+              <tbody>
+                {rows.map((row) => (
+                  <tr key={row.id}>
+                    {!banners && <td>{row.id}</td>}
+                    {resource.columns.map(([key]) => (
+                      <td key={key}>
+                        {banners && key === "status" ? (
+                          <select
+                            aria-label="Trạng thái banner"
+                            className={styles.statusSelect}
+                            data-status={row.status}
+                            value={String(row.status)}
+                            disabled={busy || loading || !!confirm}
+                            onChange={(event) =>
+                              void updateBannerStatus(row, event.target.value)
+                            }
+                          >
+                            {bannerStatus.map(([value, label]) => (
+                              <option key={value} value={value}>
+                                {label}
+                              </option>
+                            ))}
+                          </select>
+                        ) : resource.asset?.field === key ? (
+                          <AssetDisplay
+                            asset={resource.asset}
+                            value={
+                              typeof row[key] === "string" ? row[key] : null
+                            }
+                          />
+                        ) : (
+                          displayValue(key, row, resource.fields)
+                        )}
+                      </td>
+                    ))}
+                    <td className={banners ? undefined : styles.rowActions}>
+                      <div className={forms.actions}>
+                        {!banners && (
+                          <button
+                            type="button"
+                            className={forms.secondary}
+                            disabled={busy || loading}
+                            onClick={() => setEditor(row)}
+                          >
+                            Sửa
+                          </button>
+                        )}
+                        <button
+                          type="button"
+                          className={forms.secondary}
+                          disabled={busy || loading}
+                          onClick={() => setConfirm(row)}
+                        >
+                          Xóa
+                        </button>
+                      </div>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        ))}
       {!resolutions && pageControls}
     </section>
   );

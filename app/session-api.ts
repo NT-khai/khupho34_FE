@@ -33,7 +33,9 @@ export async function withSession(url: string, options: RequestInit = {}) {
 }
 
 export function adminLoginHref(path: string, denied = false) {
-  return "/login?next=" + encodeURIComponent(path) + (denied ? "&access=denied" : "");
+  return (
+    "/login?next=" + encodeURIComponent(path) + (denied ? "&access=denied" : "")
+  );
 }
 
 export function safeAdminPath(path: string | null) {

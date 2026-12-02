@@ -3,7 +3,10 @@ import { adminLoginHref, withSession } from "@/app/session-api";
 export async function adminRequest(path: string, options?: RequestInit) {
   const response = await withSession("/api/admin/" + path, options);
   if (response.status === 401 || response.status === 403) {
-    if (!options?.signal?.aborted) window.location.assign(adminLoginHref(window.location.pathname, response.status === 403));
+    if (!options?.signal?.aborted)
+      window.location.assign(
+        adminLoginHref(window.location.pathname, response.status === 403),
+      );
     throw new Error("Phiên quản trị đã hết hiệu lực.");
   }
   if (!response.ok) {

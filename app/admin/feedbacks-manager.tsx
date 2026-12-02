@@ -29,7 +29,12 @@ type FeedbackRow = {
 };
 
 type FeedbackPage = AdminPage<FeedbackRow> & {
-  counts: { all: number; pending: number; processing: number; resolved: number };
+  counts: {
+    all: number;
+    pending: number;
+    processing: number;
+    resolved: number;
+  };
 };
 
 const statusOptions: readonly { value: FeedbackStatus; label: string }[] = [
@@ -65,7 +70,9 @@ function FeedbackList({ highlightedId }: { highlightedId: string | null }) {
   const searchTerm = query.trim();
   if (searchTerm) params.set("q", searchTerm);
   const { data, error, loading } = useAdminList<FeedbackPage>(
-    `feedbacks?${params}`, revision, "Không tải được danh sách phản ánh.",
+    `feedbacks?${params}`,
+    revision,
+    "Không tải được danh sách phản ánh.",
   );
   const rows = data?.items;
 
@@ -91,13 +98,21 @@ function FeedbackList({ highlightedId }: { highlightedId: string | null }) {
         headers: jsonHeaders,
         body: JSON.stringify({ status: nextStatus }),
       });
-      if (filter !== "ALL" && data?.items.length === 1) setPage(Math.max(1, data.page - 1));
+      if (filter !== "ALL" && data?.items.length === 1)
+        setPage(Math.max(1, data.page - 1));
       setRevision((value) => value + 1);
-      const label = statusOptions.find((opt) => opt.value === nextStatus)?.label ?? nextStatus;
-      showToast(`Đã cập nhật trạng thái phản ánh #${row.id} thành "${label}".`, "success");
+      const label =
+        statusOptions.find((opt) => opt.value === nextStatus)?.label ??
+        nextStatus;
+      showToast(
+        `Đã cập nhật trạng thái phản ánh #${row.id} thành "${label}".`,
+        "success",
+      );
     } catch (failure) {
       showToast(
-        failure instanceof Error ? failure.message : "Chưa cập nhật được trạng thái.",
+        failure instanceof Error
+          ? failure.message
+          : "Chưa cập nhật được trạng thái.",
         "error",
       );
     } finally {
@@ -143,20 +158,44 @@ function FeedbackList({ highlightedId }: { highlightedId: string | null }) {
             Cập nhật trạng thái xử lý trực tiếp trên từng phản ánh.
           </p>
         </div>
-        {counts && <div className={styles.feedbackStats}>
-          <span>Chờ xử lý: <strong>{counts.pending}</strong></span>
-          <span>Đang xử lý: <strong>{counts.processing}</strong></span>
-          <span>Đã giải quyết: <strong>{counts.resolved}</strong></span>
-        </div>}
+        {counts && (
+          <div className={styles.feedbackStats}>
+            <span>
+              Chờ xử lý: <strong>{counts.pending}</strong>
+            </span>
+            <span>
+              Đang xử lý: <strong>{counts.processing}</strong>
+            </span>
+            <span>
+              Đã giải quyết: <strong>{counts.resolved}</strong>
+            </span>
+          </div>
+        )}
       </div>
 
       <div className={styles.feedbackToolbar}>
-        <div className={styles.filterTabs} role="tablist" aria-label="Lọc phản ánh theo trạng thái">
+        <div
+          className={styles.filterTabs}
+          role="tablist"
+          aria-label="Lọc phản ánh theo trạng thái"
+        >
           {[
             { key: "ALL" as const, label: "Tất cả", count: counts?.all },
-            { key: "PENDING" as const, label: "Chờ xử lý", count: counts?.pending },
-            { key: "PROCESSING" as const, label: "Đang xử lý", count: counts?.processing },
-            { key: "RESOLVED" as const, label: "Đã giải quyết", count: counts?.resolved },
+            {
+              key: "PENDING" as const,
+              label: "Chờ xử lý",
+              count: counts?.pending,
+            },
+            {
+              key: "PROCESSING" as const,
+              label: "Đang xử lý",
+              count: counts?.processing,
+            },
+            {
+              key: "RESOLVED" as const,
+              label: "Đã giải quyết",
+              count: counts?.resolved,
+            },
           ].map((tab) => (
             <button
               key={tab.key}
@@ -166,9 +205,13 @@ function FeedbackList({ highlightedId }: { highlightedId: string | null }) {
               data-active={filter === tab.key}
               className={styles.filterTab}
               disabled={changing}
-              onClick={() => { setFilter(tab.key); setPage(1); }}
+              onClick={() => {
+                setFilter(tab.key);
+                setPage(1);
+              }}
             >
-              {tab.label}{tab.count !== undefined && ` (${tab.count})`}
+              {tab.label}
+              {tab.count !== undefined && ` (${tab.count})`}
             </button>
           ))}
         </div>
@@ -179,25 +222,43 @@ function FeedbackList({ highlightedId }: { highlightedId: string | null }) {
             value={query}
             maxLength={120}
             disabled={changing}
-            onChange={(event) => { setQuery(event.target.value); setPage(1); }}
+            onChange={(event) => {
+              setQuery(event.target.value);
+              setPage(1);
+            }}
             placeholder="Tìm theo tiêu đề, người gửi, SĐT, địa chỉ…"
             aria-label="Tìm kiếm phản ánh"
           />
         </label>
       </div>
 
-      {error && <p className={forms.error} role="alert">{error}</p>}
+      {error && (
+        <p className={forms.error} role="alert">
+          {error}
+        </p>
+      )}
 
       {confirmDelete && (
         <div className={forms.card} role="alert">
           <p>
-            Xác nhận xóa phản ánh <strong>#{confirmDelete.id}</strong> — &ldquo;{confirmDelete.title}&rdquo;?
+            Xác nhận xóa phản ánh <strong>#{confirmDelete.id}</strong> — &ldquo;
+            {confirmDelete.title}&rdquo;?
           </p>
           <div className={forms.actions}>
-            <button type="button" className={forms.primary} disabled={deleting} onClick={() => void removeFeedback()}>
+            <button
+              type="button"
+              className={forms.primary}
+              disabled={deleting}
+              onClick={() => void removeFeedback()}
+            >
               {deleting ? "Đang xóa…" : "Xác nhận xóa"}
             </button>
-            <button type="button" className={forms.secondary} disabled={deleting} onClick={() => setConfirmDelete(undefined)}>
+            <button
+              type="button"
+              className={forms.secondary}
+              disabled={deleting}
+              onClick={() => setConfirmDelete(undefined)}
+            >
               Hủy
             </button>
           </div>
@@ -232,7 +293,10 @@ function FeedbackList({ highlightedId }: { highlightedId: string | null }) {
                   </div>
 
                   <div className={styles.feedbackStatusControl}>
-                    <label htmlFor={"status-" + row.id} className={styles.statusSelectLabel}>
+                    <label
+                      htmlFor={"status-" + row.id}
+                      className={styles.statusSelectLabel}
+                    >
                       Trạng thái:
                     </label>
                     <select
@@ -242,7 +306,10 @@ function FeedbackList({ highlightedId }: { highlightedId: string | null }) {
                       data-status={row.status}
                       className={styles.statusSelect}
                       onChange={(event) =>
-                        void updateStatus(row, event.target.value as FeedbackStatus)
+                        void updateStatus(
+                          row,
+                          event.target.value as FeedbackStatus,
+                        )
                       }
                     >
                       {statusOptions.map((option) => (
@@ -321,8 +388,16 @@ function FeedbackList({ highlightedId }: { highlightedId: string | null }) {
         </ul>
       )}
 
-      {data && <AdminPagination page={data.page} totalPages={data.totalPages}
-        total={data.total} unit="phản ánh" disabled={changing || loading} onPageChange={setPage} />}
+      {data && (
+        <AdminPagination
+          page={data.page}
+          totalPages={data.totalPages}
+          total={data.total}
+          unit="phản ánh"
+          disabled={changing || loading}
+          onPageChange={setPage}
+        />
+      )}
 
       {previewSrc && (
         <div

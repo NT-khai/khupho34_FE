@@ -14,12 +14,18 @@ const dateFormat = new Intl.DateTimeFormat("vi-VN", {
 });
 
 function resolutionDate(value: Row[string]) {
-  return typeof value === "string" && Number.isFinite(Date.parse(value))
-    ? <time dateTime={value}>{dateFormat.format(new Date(value))}</time>
-    : null;
+  return typeof value === "string" && Number.isFinite(Date.parse(value)) ? (
+    <time dateTime={value}>{dateFormat.format(new Date(value))}</time>
+  ) : null;
 }
 
-function PdfViewer({ source, title }: { source: string | null; title: string }) {
+function PdfViewer({
+  source,
+  title,
+}: {
+  source: string | null;
+  title: string;
+}) {
   const [preview, setPreview] = useState<{ url: string } | { error: string }>();
 
   useEffect(() => {
@@ -35,26 +41,37 @@ function PdfViewer({ source, title }: { source: string | null; title: string }) 
         }
 
         const managed = value.startsWith("/uploads/resolutions/");
-        const filename = managed ? value.slice("/uploads/resolutions/".length) : "";
+        const filename = managed
+          ? value.slice("/uploads/resolutions/".length)
+          : "";
         const href = safeLinkHref(value);
         if (!href || (managed && !/^[\da-f-]+\.pdf$/.test(filename))) {
           throw new Error("Không tìm thấy tệp PDF hợp lệ cho nghị quyết này.");
         }
 
         const response = managed
-          ? await adminRequest(`resolution-files/${filename}?inline=1`, { signal })
+          ? await adminRequest(`resolution-files/${filename}?inline=1`, {
+              signal,
+            })
           : await fetch(href, { signal, referrerPolicy: "no-referrer" });
         if (!response.ok) throw new Error("Không mở được tệp PDF.");
         const file = await response.blob();
-        if (await file.slice(0, 5).text() !== "%PDF-") throw new Error("Tệp này không phải PDF hợp lệ.");
+        if ((await file.slice(0, 5).text()) !== "%PDF-")
+          throw new Error("Tệp này không phải PDF hợp lệ.");
         if (signal.aborted) return;
 
-        objectUrl = URL.createObjectURL(file.slice(0, file.size, "application/pdf"));
+        objectUrl = URL.createObjectURL(
+          file.slice(0, file.size, "application/pdf"),
+        );
         setPreview({ url: `${objectUrl}#toolbar=0&navpanes=0&view=FitH` });
       } catch (failure) {
         if (!signal.aborted) {
-          setPreview({ error: failure instanceof Error && !(failure instanceof TypeError)
-            ? failure.message : "Không mở được tệp PDF. Hãy kiểm tra quyền truy cập tệp." });
+          setPreview({
+            error:
+              failure instanceof Error && !(failure instanceof TypeError)
+                ? failure.message
+                : "Không mở được tệp PDF. Hãy kiểm tra quyền truy cập tệp.",
+          });
         }
       }
     }
@@ -66,16 +83,41 @@ function PdfViewer({ source, title }: { source: string | null; title: string }) 
     };
   }, [source]);
 
-  if (!source) return <p className="resolution-pdf-fallback">Nghị quyết này chưa có tệp PDF.</p>;
-  if (!preview) return <p className="resolution-pdf-fallback" role="status">Đang mở PDF…</p>;
-  if ("error" in preview) return <p className="resolution-pdf-fallback" role="alert">{preview.error}</p>;
+  if (!source)
+    return (
+      <p className="resolution-pdf-fallback">Nghị quyết này chưa có tệp PDF.</p>
+    );
+  if (!preview)
+    return (
+      <p className="resolution-pdf-fallback" role="status">
+        Đang mở PDF…
+      </p>
+    );
+  if ("error" in preview)
+    return (
+      <p className="resolution-pdf-fallback" role="alert">
+        {preview.error}
+      </p>
+    );
 
-  return <div className="resolution-pdf-container">
-    <iframe src={preview.url} title={`PDF nghị quyết ${title}`} className="resolution-pdf-frame" />
-  </div>;
+  return (
+    <div className="resolution-pdf-container">
+      <iframe
+        src={preview.url}
+        title={`PDF nghị quyết ${title}`}
+        className="resolution-pdf-frame"
+      />
+    </div>
+  );
 }
 
-export default function ResolutionsWorkspace({ rows, disabled, pagination, onEdit, onRemove }: {
+export default function ResolutionsWorkspace({
+  rows,
+  disabled,
+  pagination,
+  onEdit,
+  onRemove,
+}: {
   rows: Row[];
   disabled: boolean;
   pagination: ReactNode;
@@ -95,10 +137,20 @@ export default function ResolutionsWorkspace({ rows, disabled, pagination, onEdi
       <section className={styles.column} aria-label="Danh sách nghị quyết">
         <ul className="resolutions-list">
           {rows.map((row) => (
-            <li key={row.id} className="panel resolution-card" data-selected={selected.id === row.id}>
-              <button type="button" className="resolution-select-btn" aria-current={selected.id === row.id ? true : undefined}
-                onClick={() => setSelectedId(row.id)}>
-                <span className="icon-tile gold"><Icon name="file" /></span>
+            <li
+              key={row.id}
+              className="panel resolution-card"
+              data-selected={selected.id === row.id}
+            >
+              <button
+                type="button"
+                className="resolution-select-btn"
+                aria-current={selected.id === row.id ? true : undefined}
+                onClick={() => setSelectedId(row.id)}
+              >
+                <span className="icon-tile gold">
+                  <Icon name="file" />
+                </span>
                 <span className="resolution-card-meta">
                   <strong>{row.title}</strong>
                   <small>{resolutionDate(row.issuedAt)}</small>
@@ -110,18 +162,41 @@ export default function ResolutionsWorkspace({ rows, disabled, pagination, onEdi
         {pagination}
       </section>
 
-      <section className="panel resolution-viewer-panel" aria-label="Trình xem PDF nghị quyết">
+      <section
+        className="panel resolution-viewer-panel"
+        aria-label="Trình xem PDF nghị quyết"
+      >
         <header className="resolution-viewer-header">
           <div>
             <h2>{title}</h2>
-            {date && <p className="resolution-viewer-date">Ngày ban hành {date}</p>}
+            {date && (
+              <p className="resolution-viewer-date">Ngày ban hành {date}</p>
+            )}
           </div>
           <div className="resolution-viewer-actions">
-            <button type="button" className={forms.secondary} disabled={disabled} onClick={() => onEdit(selected)}>Sửa</button>
-            <button type="button" className={forms.secondary} disabled={disabled} onClick={() => onRemove(selected)}>Xóa</button>
+            <button
+              type="button"
+              className={forms.secondary}
+              disabled={disabled}
+              onClick={() => onEdit(selected)}
+            >
+              Sửa
+            </button>
+            <button
+              type="button"
+              className={forms.secondary}
+              disabled={disabled}
+              onClick={() => onRemove(selected)}
+            >
+              Xóa
+            </button>
           </div>
         </header>
-        <PdfViewer key={JSON.stringify([selected.id, source])} source={source} title={title} />
+        <PdfViewer
+          key={JSON.stringify([selected.id, source])}
+          source={source}
+          title={title}
+        />
       </section>
     </div>
   );

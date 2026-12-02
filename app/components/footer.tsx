@@ -8,9 +8,14 @@ export default function Footer() {
       <div className="container footer-inner">
         <div className="footer-brand">
           <Image src="/logo.webp" width={48} height={48} alt="" />
-          <div><strong>Khu phố 34</strong><p>Phường Thủ Đức</p></div>
+          <div>
+            <strong>Khu phố 34</strong>
+            <p>Phường Thủ Đức</p>
+          </div>
         </div>
-        <Link href="/phan-anh"><Icon name="pin" /> Thông tin liên hệ</Link>
+        <Link href="/phan-anh">
+          <Icon name="pin" /> Thông tin liên hệ
+        </Link>
       </div>
     </footer>
   );

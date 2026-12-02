@@ -22,7 +22,10 @@ export default function AdminPagination({
 
   const start = Math.max(1, Math.min(page - 2, totalPages - 4));
   const end = Math.min(start + 4, totalPages);
-  const pageNumbers = Array.from({ length: end - start + 1 }, (_, index) => start + index);
+  const pageNumbers = Array.from(
+    { length: end - start + 1 },
+    (_, index) => start + index,
+  );
   if (start > 1) pageNumbers.unshift(1);
   if (end < totalPages) pageNumbers.push(totalPages);
 
@@ -43,7 +46,9 @@ export default function AdminPagination({
           <div className={styles.paginationPages}>
             {pageNumbers.map((pageNumber, index) => (
               <span className={styles.paginationEntry} key={pageNumber}>
-                {index > 0 && pageNumber - pageNumbers[index - 1] > 1 && <span aria-hidden="true">…</span>}
+                {index > 0 && pageNumber - pageNumbers[index - 1] > 1 && (
+                  <span aria-hidden="true">…</span>
+                )}
                 <button
                   type="button"
                   className={styles.paginationPageBtn}

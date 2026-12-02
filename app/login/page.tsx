@@ -26,7 +26,9 @@ export default function LoginPage() {
           </div>
           <p className={styles.kicker}>Phường Thủ Đức</p>
           <h1>Khu phố 34</h1>
-          <p className={styles.subtitle}>Đăng nhập hệ thống quản trị cổng thông tin</p>
+          <p className={styles.subtitle}>
+            Đăng nhập hệ thống quản trị cổng thông tin
+          </p>
         </header>
 
         <Suspense fallback={<p role="status">Đang mở trang đăng nhập…</p>}>

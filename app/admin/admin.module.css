@@ -207,10 +207,15 @@
   border-color: light-dark(#e6c989, #7a5c2c);
   color: light-dark(#82520e, #ffdb91);
 }
-.statusSelect[data-status="RESOLVED"] {
+.statusSelect[data-status="RESOLVED"],
+.statusSelect[data-status="active"] {
   background: light-dark(#e5f3ec, #213d32);
   border-color: light-dark(#aad9c1, #356752);
   color: light-dark(#1d5f43, #a6e7c9);
+}
+.statusSelect[data-status="off"] {
+  background: var(--paper);
+  color: var(--muted);
 }
 .feedbackContent {
   white-space: pre-wrap;

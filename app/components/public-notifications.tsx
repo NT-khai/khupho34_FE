@@ -55,7 +55,10 @@ export default function PublicNotifications({
   useEffect(() => {
     if (!open) return;
     function handlePointerDown(event: PointerEvent) {
-      if (event.target instanceof Node && !rootRef.current?.contains(event.target)) {
+      if (
+        event.target instanceof Node &&
+        !rootRef.current?.contains(event.target)
+      ) {
         setOpen(false);
       }
     }
@@ -86,7 +89,11 @@ export default function PublicNotifications({
         ref={buttonRef}
         type="button"
         className="notification-link"
-        aria-label={unreadCount > 0 ? `Thông báo: ${unreadCount} bài viết mới` : "Thông báo bài viết mới"}
+        aria-label={
+          unreadCount > 0
+            ? `Thông báo: ${unreadCount} bài viết mới`
+            : "Thông báo bài viết mới"
+        }
         aria-expanded={open}
         aria-controls="public-notifications-panel"
         onClick={() => setOpen((current) => !current)}
@@ -107,7 +114,11 @@ export default function PublicNotifications({
           <header className="notification-popover-header">
             <div>
               <h2>Bài đăng mới</h2>
-              <p>{posts.length ? `${posts.length} bài viết gần đây` : "Chưa có bài viết mới"}</p>
+              <p>
+                {posts.length
+                  ? `${posts.length} bài viết gần đây`
+                  : "Chưa có bài viết mới"}
+              </p>
             </div>
             {unreadCount > 0 && (
               <button
@@ -152,7 +163,9 @@ export default function PublicNotifications({
                         <small>
                           {post.category.name} ·{" "}
                           <time dateTime={post.createdAt || post.publishedAt}>
-                            {dateFormat.format(new Date(post.createdAt || post.publishedAt))}
+                            {dateFormat.format(
+                              new Date(post.createdAt || post.publishedAt),
+                            )}
                           </time>
                         </small>
                       </div>
@@ -162,7 +175,9 @@ export default function PublicNotifications({
               })}
             </ul>
           ) : (
-            <p className="notification-popover-empty">Hiện chưa có bài viết mới nào.</p>
+            <p className="notification-popover-empty">
+              Hiện chưa có bài viết mới nào.
+            </p>
           )}
           <Link
             href="/#thong-bao"

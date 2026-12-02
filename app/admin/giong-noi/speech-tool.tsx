@@ -29,9 +29,12 @@ export default function SpeechTool() {
 
   useEffect(() => () => generation.current?.abort(), []);
 
-  useEffect(() => () => {
-    if (download) URL.revokeObjectURL(download.url);
-  }, [download]);
+  useEffect(
+    () => () => {
+      if (download) URL.revokeObjectURL(download.url);
+    },
+    [download],
+  );
 
   async function generate(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -52,18 +55,26 @@ export default function SpeechTool() {
         signal: controller.signal,
       });
       if (response.status === 401 || response.status === 403) {
-        window.location.assign(adminLoginHref(window.location.pathname, response.status === 403));
+        window.location.assign(
+          adminLoginHref(window.location.pathname, response.status === 403),
+        );
         return;
       }
       const expectedType = merge ? "audio/mpeg" : "application/zip";
-      if (!response.ok || !response.headers.get("content-type")?.startsWith(expectedType)) {
+      if (
+        !response.ok ||
+        !response.headers.get("content-type")?.startsWith(expectedType)
+      ) {
         const messages: Record<number, string> = {
           429: "Máy chủ đang tạo âm thanh cho yêu cầu khác. Vui lòng thử lại.",
           502: "Dịch vụ giọng nói chưa trả được âm thanh. Vui lòng thử lại.",
           503: "Công cụ tạo giọng nói hiện chưa sẵn sàng.",
           504: "Yêu cầu tạo giọng nói đã quá thời gian chờ.",
         };
-        setError(messages[response.status] ?? "Chưa tạo được âm thanh. Vui lòng thử lại.");
+        setError(
+          messages[response.status] ??
+            "Chưa tạo được âm thanh. Vui lòng thử lại.",
+        );
         return;
       }
       const audio = await response.blob();
@@ -103,12 +114,17 @@ export default function SpeechTool() {
         />
       </label>
       <p id="speech-length" className={styles.counter}>
-        {text.length.toLocaleString("vi-VN")} / {maxChars.toLocaleString("vi-VN")} ký tự
+        {text.length.toLocaleString("vi-VN")} /{" "}
+        {maxChars.toLocaleString("vi-VN")} ký tự
       </p>
       <div className={styles.options}>
         <label className={styles.field}>
           Giọng đọc
-          <select value={voice} onChange={(event) => setVoice(event.target.value)} disabled={generating}>
+          <select
+            value={voice}
+            onChange={(event) => setVoice(event.target.value)}
+            disabled={generating}
+          >
             <option value="vi-VN-HoaiMyNeural">Hoài My · Giọng nữ</option>
             <option value="vi-VN-NamMinhNeural">Nam Minh · Giọng nam</option>
           </select>
@@ -127,15 +143,35 @@ export default function SpeechTool() {
         </label>
       </div>
       <label className={styles.checkbox}>
-        <input checked={merge} type="checkbox" onChange={(event) => setMerge(event.target.checked)} disabled={generating} />
+        <input
+          checked={merge}
+          type="checkbox"
+          onChange={(event) => setMerge(event.target.checked)}
+          disabled={generating}
+        />
         Gộp thành một tệp MP3
       </label>
-      {error && <p className={styles.error} role="alert">{error}</p>}
+      {error && (
+        <p className={styles.error} role="alert">
+          {error}
+        </p>
+      )}
       <div className={styles.actions}>
-        <button className={styles.primary} disabled={generating || !text.trim()}>Tạo giọng nói</button>
-        {download && <a className={styles.download} href={download.url} download={download.filename}>
-          Tải lại {download.filename}
-        </a>}
+        <button
+          className={styles.primary}
+          disabled={generating || !text.trim()}
+        >
+          Tạo giọng nói
+        </button>
+        {download && (
+          <a
+            className={styles.download}
+            href={download.url}
+            download={download.filename}
+          >
+            Tải lại {download.filename}
+          </a>
+        )}
       </div>
       <p className={styles.status} role="status">
         {generating

@@ -33,7 +33,7 @@ const feedbackStatus = [
   ["PROCESSING", "Đang xử lý"],
   ["RESOLVED", "Đã xử lý"],
 ] as const;
-const bannerStatus = [
+export const bannerStatus = [
   ["active", "Đang hiển thị"],
   ["off", "Đã tắt"],
 ] as const;
@@ -132,7 +132,6 @@ export const resources = {
       ["imageUrl", "Ảnh"],
       ["linkUrl", "Liên kết"],
       ["status", "Trạng thái"],
-      ["sortOrder", "Thứ tự"],
     ],
     fields: [
       { name: "linkUrl", label: "Liên kết đích", nullable: true, max: 500 },
@@ -141,14 +140,6 @@ export const resources = {
         label: "Trạng thái",
         options: bannerStatus,
         initial: "active",
-      },
-      {
-        name: "sortOrder",
-        label: "Thứ tự",
-        type: "number",
-        min: 0,
-        max: 4294967295,
-        initial: "0",
       },
     ],
   },

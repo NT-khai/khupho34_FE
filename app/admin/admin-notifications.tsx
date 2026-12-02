@@ -11,20 +11,31 @@ type Notice = { id: string; title: string; createdAt: string };
 type Snapshot = { unread: number; items: Notice[] };
 
 const dates = new Intl.DateTimeFormat("vi-VN", {
-  dateStyle: "short", timeStyle: "short", timeZone: "Asia/Ho_Chi_Minh",
+  dateStyle: "short",
+  timeStyle: "short",
+  timeZone: "Asia/Ho_Chi_Minh",
 });
 
 function readCursor(key: string) {
   try {
     const value = localStorage.getItem(key);
-    if (value && /^\d{1,20}$/.test(value) && BigInt(value) <= BigInt("18446744073709551615")) return BigInt(value).toString();
+    if (
+      value &&
+      /^\d{1,20}$/.test(value) &&
+      BigInt(value) <= BigInt("18446744073709551615")
+    )
+      return BigInt(value).toString();
   } catch {
     // The bell continues to work when browser storage is unavailable.
   }
   return "0";
 }
 
-export default function AdminNotifications({ accountId }: { accountId: string }) {
+export default function AdminNotifications({
+  accountId,
+}: {
+  accountId: string;
+}) {
   const [open, setOpen] = useState(false);
   const [connected, setConnected] = useState(false);
   const [snapshot, setSnapshot] = useState<Snapshot>();
@@ -49,21 +60,26 @@ export default function AdminNotifications({ accountId }: { accountId: string })
       const controller = new AbortController();
       request = controller;
       const after = cursor.current;
-      void withSession("/api/admin/feedbacks/notifications?after=" + after, { signal: controller.signal })
+      void withSession("/api/admin/feedbacks/notifications?after=" + after, {
+        signal: controller.signal,
+      })
         .then(async (response) => {
           if (!response.ok) return;
-          const data = await response.json() as Snapshot;
+          const data = (await response.json()) as Snapshot;
           if (!stopped && !controller.signal.aborted) {
             setReadThrough(after);
             setSnapshot(data);
           }
-        }).catch(() => undefined);
+        })
+        .catch(() => undefined);
     }
     reload.current = pull;
 
     async function reconnect() {
       try {
-        const session = await withSession("/auth/me", { signal: lifecycle.signal });
+        const session = await withSession("/auth/me", {
+          signal: lifecycle.signal,
+        });
         if (session.status === 401 || session.status === 403) return;
       } catch {
         // Try again after network connectivity is restored.
@@ -111,7 +127,8 @@ export default function AdminNotifications({ accountId }: { accountId: string })
   useEffect(() => {
     if (!open) return;
     function dismiss(event: PointerEvent) {
-      if (event.target instanceof Node && !root.current?.contains(event.target)) setOpen(false);
+      if (event.target instanceof Node && !root.current?.contains(event.target))
+        setOpen(false);
     }
     document.addEventListener("pointerdown", dismiss);
     return () => document.removeEventListener("pointerdown", dismiss);
@@ -120,49 +137,97 @@ export default function AdminNotifications({ accountId }: { accountId: string })
   function markRead(id: string) {
     if (BigInt(id) <= BigInt(cursor.current)) return;
     cursor.current = id;
-    try { localStorage.setItem(storageKey, id); } catch { /* Keep the value for this page. */ }
+    try {
+      localStorage.setItem(storageKey, id);
+    } catch {
+      /* Keep the value for this page. */
+    }
     setReadThrough(id);
     reload.current();
   }
 
   const unread = snapshot?.unread ?? 0;
   return (
-    <div className={styles.notifications} ref={root} onKeyDown={(event) => {
-      if (event.key === "Escape" && open) {
-        setOpen(false);
-        button.current?.focus();
-      }
-    }}>
-      <button ref={button} type="button" className={styles.bell}
+    <div
+      className={styles.notifications}
+      ref={root}
+      onKeyDown={(event) => {
+        if (event.key === "Escape" && open) {
+          setOpen(false);
+          button.current?.focus();
+        }
+      }}
+    >
+      <button
+        ref={button}
+        type="button"
+        className={styles.bell}
         aria-label={unread ? "Thông báo: " + unread + " chưa đọc" : "Thông báo"}
-        aria-expanded={open} aria-controls="admin-notifications-panel"
-        onClick={() => setOpen(!open)}>
+        aria-expanded={open}
+        aria-controls="admin-notifications-panel"
+        onClick={() => setOpen(!open)}
+      >
         <Icon name="bell" />
-        {unread > 0 && <span className={styles.badge} aria-hidden="true">{unread > 99 ? "99+" : unread}</span>}
+        {unread > 0 && (
+          <span className={styles.badge} aria-hidden="true">
+            {unread > 99 ? "99+" : unread}
+          </span>
+        )}
       </button>
       {open && (
-        <section id="admin-notifications-panel" className={styles.notificationPanel} aria-label="Thông báo phản ánh">
+        <section
+          id="admin-notifications-panel"
+          className={styles.notificationPanel}
+          aria-label="Thông báo phản ánh"
+        >
           <header className={styles.notificationHeader}>
             <div>
               <h2>Thông báo</h2>
-              <p>{connected ? "Đang kết nối trực tiếp" : "Đang kết nối lại…"}</p>
+              <p>
+                {connected ? "Đang kết nối trực tiếp" : "Đang kết nối lại…"}
+              </p>
             </div>
-            {!!unread && snapshot?.items[0] && <button type="button" onClick={() => markRead(snapshot.items[0].id)}>Đánh dấu đã đọc</button>}
+            {!!unread && snapshot?.items[0] && (
+              <button
+                type="button"
+                onClick={() => markRead(snapshot.items[0].id)}
+              >
+                Đánh dấu đã đọc
+              </button>
+            )}
           </header>
           {snapshot?.items.length ? (
             <ul className={styles.noticeList}>
               {snapshot.items.map((item) => (
                 <li key={item.id}>
-                  <Link href={"/admin/feedbacks?feedback=" + item.id} data-unread={BigInt(item.id) > BigInt(readThrough)}
-                    onNavigate={() => { markRead(item.id); setOpen(false); }}>
+                  <Link
+                    href={"/admin/feedbacks?feedback=" + item.id}
+                    data-unread={BigInt(item.id) > BigInt(readThrough)}
+                    onNavigate={() => {
+                      markRead(item.id);
+                      setOpen(false);
+                    }}
+                  >
                     <span>{item.title}</span>
-                    <time dateTime={item.createdAt}>{dates.format(new Date(item.createdAt))}</time>
+                    <time dateTime={item.createdAt}>
+                      {dates.format(new Date(item.createdAt))}
+                    </time>
                   </Link>
                 </li>
               ))}
             </ul>
-          ) : <p className={styles.noticeEmpty}>{snapshot ? "Chưa có phản ánh." : "Đang tải thông báo…"}</p>}
-          <Link className={styles.noticeFooter} href="/admin/feedbacks" onNavigate={() => setOpen(false)}>Xem tất cả phản ánh</Link>
+          ) : (
+            <p className={styles.noticeEmpty}>
+              {snapshot ? "Chưa có phản ánh." : "Đang tải thông báo…"}
+            </p>
+          )}
+          <Link
+            className={styles.noticeFooter}
+            href="/admin/feedbacks"
+            onNavigate={() => setOpen(false)}
+          >
+            Xem tất cả phản ánh
+          </Link>
         </section>
       )}
     </div>

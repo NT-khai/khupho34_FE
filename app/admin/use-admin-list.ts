@@ -11,8 +11,17 @@ export type AdminPage<T> = {
   totalPages: number;
 };
 
-export function useAdminList<T>(path: string, revision: number, errorMessage: string) {
-  const [result, setResult] = useState<{ path: string; revision: number; data?: T; error?: string }>();
+export function useAdminList<T>(
+  path: string,
+  revision: number,
+  errorMessage: string,
+) {
+  const [result, setResult] = useState<{
+    path: string;
+    revision: number;
+    data?: T;
+    error?: string;
+  }>();
 
   useEffect(() => {
     const controller = new AbortController();
@@ -23,7 +32,11 @@ export function useAdminList<T>(path: string, revision: number, errorMessage: st
       })
       .catch((failure: unknown) => {
         if (!controller.signal.aborted) {
-          setResult({ path, revision, error: failure instanceof Error ? failure.message : errorMessage });
+          setResult({
+            path,
+            revision,
+            error: failure instanceof Error ? failure.message : errorMessage,
+          });
         }
       });
     return () => controller.abort();
@@ -31,5 +44,9 @@ export function useAdminList<T>(path: string, revision: number, errorMessage: st
 
   const current = result?.path === path ? result : undefined;
   const loading = current?.revision !== revision;
-  return { data: current?.data, error: loading ? undefined : current?.error, loading };
+  return {
+    data: current?.data,
+    error: loading ? undefined : current?.error,
+    loading,
+  };
 }
