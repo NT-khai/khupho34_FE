@@ -1,17 +1,19 @@
 "use client";
 
-import { useEffect, useRef, useState, type FormEvent } from "react";
-import { useSearchParams } from "next/navigation";
+import { useState, type FormEvent } from "react";
 import forms from "@/app/components/forms.module.css";
 import { showToast } from "@/app/components/toast";
 import { jsonHeaders } from "@/app/session-api";
 import { adminRequest } from "./admin-request";
+import AdminPagination from "./admin-pagination";
 import type { Field, Resource } from "./resources";
 import ResourceAsset, { AssetDisplay } from "./resource-asset";
+import ResolutionsWorkspace from "./resolutions-workspace";
 import styles from "./admin.module.css";
+import { useAdminList, type AdminPage } from "./use-admin-list";
 
 type RecordValue = string | number | string[] | null;
-type Row = { id: string } & Record<string, RecordValue>;
+export type Row = { id: string } & Record<string, RecordValue>;
 
 
 function fieldValue(field: Field, row: Row | null) {
@@ -74,44 +76,20 @@ function displayValue(key: string, row: Row, fields: readonly Field[]) {
 }
 
 export default function ResourceManager({ resource, path }: { resource: Resource; path: string }) {
-  const search = useSearchParams();
-  const selectedFeedback = path === "feedbacks" ? search.get("feedback") : null;
-  const [rows, setRows] = useState<Row[]>();
+  const [page, setPage] = useState(1);
   const [editor, setEditor] = useState<Row | null>();
   const [confirm, setConfirm] = useState<Row>();
-  const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
   const [revision, setRevision] = useState(0);
-  const openedFeedback = useRef<string | null>(null);
-
-  useEffect(() => {
-    const controller = new AbortController();
-    const options = { signal: controller.signal };
-    async function load() {
-      try {
-        const response = await adminRequest(path, options);
-        const records = await response.json() as Row[];
-        if (!controller.signal.aborted) {
-          setRows(records);
-          if (selectedFeedback !== openedFeedback.current) {
-            openedFeedback.current = selectedFeedback;
-            if (selectedFeedback) setEditor(records.find((record) => record.id === selectedFeedback));
-          }
-        }
-      } catch (failure) {
-        if (!controller.signal.aborted) setError(failure instanceof Error ? failure.message : "Không tải được dữ liệu.");
-      }
-    }
-    void load();
-    return () => controller.abort();
-  }, [path, revision, selectedFeedback]);
-
-  useEffect(() => {
-    if (path !== "feedbacks") return;
-    const refresh = () => setRevision((value) => value + 1);
-    window.addEventListener("feedback-created", refresh);
-    return () => window.removeEventListener("feedback-created", refresh);
-  }, [path]);
+  const { data, error, loading } = useAdminList<Row[] | AdminPage<Row>>(
+    resource.paginated ? `${path}?page=${page}` : path, revision, "Không tải được dữ liệu.",
+  );
+  const pagination = Array.isArray(data) ? undefined : data;
+  const rows = Array.isArray(data) ? data : pagination?.items;
+  const resolutions = path === "resolutions";
+  const pageControls = pagination && <AdminPagination page={pagination.page} totalPages={pagination.totalPages}
+    total={pagination.total} unit={path === "users" ? "người dùng" : resolutions ? "nghị quyết" : "mục"}
+    disabled={busy || loading || !!confirm} onPageChange={setPage} />;
 
   async function save(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -167,6 +145,7 @@ export default function ResourceManager({ resource, path }: { resource: Resource
       await adminRequest(path + "/" + confirm.id, { method: "DELETE" });
       setConfirm(undefined);
       if (editor?.id === confirm.id) setEditor(undefined);
+      if (pagination && rows?.length === 1) setPage(Math.max(1, pagination.page - 1));
       showToast("Đã xóa.", "success");
       setRevision((value) => value + 1);
     } catch (failure) {
@@ -180,7 +159,7 @@ export default function ResourceManager({ resource, path }: { resource: Resource
     <section className={styles.section}>
       <h1>{resource.title}</h1>
       {resource.allowCreate !== false && <button type="button" className={forms.primary} disabled={busy}
-        onClick={() => { setEditor(null); setError(""); }}>
+        onClick={() => setEditor(null)}>
         {resource.upload ? "Tải ảnh lên" : "Tạo mới"}
       </button>}
       {error && <p className={forms.error} role="alert">{error}</p>}
@@ -198,15 +177,6 @@ export default function ResourceManager({ resource, path }: { resource: Resource
             {resource.asset && <ResourceAsset asset={resource.asset}
               value={typeof editor?.[resource.asset.field] === "string" ? String(editor[resource.asset.field]) : null}
               creating={editor === null} />}
-            {path === "feedbacks" && Array.isArray(editor?.imageUrls) && editor.imageUrls.length > 0 && (
-              <div className={styles.attachments}>
-                {editor.imageUrls.map((url, index) => /^\/feedbacks\/\d+\/images\/\d+$/.test(url) && (
-                  <a key={url} href={"/api/admin" + url} target="_blank" rel="noreferrer" className={styles.link}>
-                    Xem ảnh {index + 1}
-                  </a>
-                ))}
-              </div>
-            )}
             <div className={forms.actions}>
               <button type="submit" className={forms.primary}>{busy ? "Đang lưu…" : "Lưu"}</button>
               <button type="button" className={forms.secondary} onClick={() => setEditor(undefined)}>Hủy</button>
@@ -216,16 +186,19 @@ export default function ResourceManager({ resource, path }: { resource: Resource
       )}
       {confirm && (
         <div className={forms.card} role="alert">
-          <p>Xóa mục #{confirm.id}?</p>
+          <p>{resolutions ? `Xóa nghị quyết “${confirm.title}”?` : `Xóa mục #${confirm.id}?`}</p>
           <div className={forms.actions}>
             <button type="button" className={forms.primary} disabled={busy} onClick={remove}>Xác nhận xóa</button>
             <button type="button" className={forms.secondary} disabled={busy} onClick={() => setConfirm(undefined)}>Hủy</button>
           </div>
         </div>
       )}
-      {!rows && !error && <p role="status">Đang tải dữ liệu…</p>}
+      {!rows && loading && <p role="status">Đang tải dữ liệu…</p>}
       {rows?.length === 0 && <p>Chưa có dữ liệu.</p>}
-      {!!rows?.length && (
+      {!!rows?.length && (resolutions ? (
+        <ResolutionsWorkspace rows={rows} disabled={busy || loading || !!confirm} pagination={pageControls}
+          onEdit={setEditor} onRemove={setConfirm} />
+      ) : (
         <div className={styles.tableWrap}>
           <table className={styles.table}>
             <thead><tr><th scope="col">ID</th>{resource.columns.map(([key, label]) => <th scope="col" key={key}>{label}</th>)}<th scope="col">Thao tác</th></tr></thead>
@@ -239,15 +212,16 @@ export default function ResourceManager({ resource, path }: { resource: Resource
                 </td>)}
                 <td className={styles.rowActions}>
                   <div className={forms.actions}>
-                    <button type="button" className={forms.secondary} disabled={busy} onClick={() => { setEditor(row); setError(""); }}>Sửa</button>
-                    <button type="button" className={forms.secondary} disabled={busy} onClick={() => setConfirm(row)}>Xóa</button>
+                    <button type="button" className={forms.secondary} disabled={busy || loading} onClick={() => setEditor(row)}>Sửa</button>
+                    <button type="button" className={forms.secondary} disabled={busy || loading} onClick={() => setConfirm(row)}>Xóa</button>
                   </div>
                 </td>
               </tr>
             ))}</tbody>
           </table>
         </div>
-      )}
+      ))}
+      {!resolutions && pageControls}
     </section>
   );
 }

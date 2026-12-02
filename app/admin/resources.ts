@@ -16,7 +16,7 @@ export type Resource = {
   columns: readonly (readonly [string, string])[];
   upload?: boolean;
   allowCreate?: boolean;
-  pageSize?: number;
+  paginated?: boolean;
   asset?: Asset;
 };
 
@@ -45,6 +45,7 @@ const roleOptions = [
 export const resources = {
   categories: {
     title: "Danh mục",
+    paginated: true,
     asset: {
       field: "logoUrl",
       title: "Logo danh mục",
@@ -101,6 +102,7 @@ export const resources = {
   },
   resolutions: {
     title: "Nghị quyết",
+    paginated: true,
     asset: {
       field: "pdfUrl",
       title: "Tệp nghị quyết",
@@ -119,6 +121,7 @@ export const resources = {
   },
   banners: {
     title: "Banner",
+    paginated: true,
     asset: {
       field: "imageUrl",
       title: "Ảnh banner",
@@ -151,6 +154,7 @@ export const resources = {
   },
   users: {
     title: "Người dùng",
+    paginated: true,
     columns: [
       ["fullName", "Họ và tên"],
       ["email", "Email"],

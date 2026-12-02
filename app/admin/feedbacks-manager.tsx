@@ -8,7 +8,9 @@ import { showToast } from "@/app/components/toast";
 import Icon from "@/app/components/ui-icon";
 import { jsonHeaders } from "@/app/session-api";
 import { adminRequest } from "./admin-request";
+import AdminPagination from "./admin-pagination";
 import styles from "./admin.module.css";
+import { useAdminList, type AdminPage } from "./use-admin-list";
 
 type FeedbackStatus = "PENDING" | "PROCESSING" | "RESOLVED";
 
@@ -26,6 +28,10 @@ type FeedbackRow = {
   updatedAt: string;
 };
 
+type FeedbackPage = AdminPage<FeedbackRow> & {
+  counts: { all: number; pending: number; processing: number; resolved: number };
+};
+
 const statusOptions: readonly { value: FeedbackStatus; label: string }[] = [
   { value: "PENDING", label: "Chờ xử lý" },
   { value: "PROCESSING", label: "Đang xử lý" },
@@ -39,36 +45,29 @@ const dateTimeFormat = new Intl.DateTimeFormat("vi-VN", {
 });
 
 export default function FeedbacksManager() {
-  const search = useSearchParams();
-  const highlightedId = search.get("feedback");
+  const highlightedId = useSearchParams().get("feedback");
+  return <FeedbackList key={highlightedId} highlightedId={highlightedId} />;
+}
 
-  const [rows, setRows] = useState<FeedbackRow[]>();
+function FeedbackList({ highlightedId }: { highlightedId: string | null }) {
+  const [page, setPage] = useState<number>();
   const [filter, setFilter] = useState<"ALL" | FeedbackStatus>("ALL");
   const [query, setQuery] = useState("");
   const [savingIds, setSavingIds] = useState<Set<string>>(() => new Set());
   const [confirmDelete, setConfirmDelete] = useState<FeedbackRow>();
   const [deleting, setDeleting] = useState(false);
   const [previewSrc, setPreviewSrc] = useState<string | null>(null);
-  const [error, setError] = useState("");
   const [revision, setRevision] = useState(0);
 
-  useEffect(() => {
-    const controller = new AbortController();
-    adminRequest("feedbacks", { signal: controller.signal })
-      .then((response) => response.json() as Promise<FeedbackRow[]>)
-      .then((records) => {
-        if (!controller.signal.aborted) {
-          setRows(records);
-          setError("");
-        }
-      })
-      .catch((failure: unknown) => {
-        if (!controller.signal.aborted) {
-          setError(failure instanceof Error ? failure.message : "Không tải được danh sách phản ánh.");
-        }
-      });
-    return () => controller.abort();
-  }, [revision]);
+  const params = new URLSearchParams({ page: String(page ?? 1) });
+  if (page === undefined && highlightedId) params.set("focus", highlightedId);
+  if (filter !== "ALL") params.set("status", filter);
+  const searchTerm = query.trim();
+  if (searchTerm) params.set("q", searchTerm);
+  const { data, error, loading } = useAdminList<FeedbackPage>(
+    `feedbacks?${params}`, revision, "Không tải được danh sách phản ánh.",
+  );
+  const rows = data?.items;
 
   useEffect(() => {
     const refresh = () => setRevision((value) => value + 1);
@@ -77,40 +76,26 @@ export default function FeedbacksManager() {
   }, []);
 
   useEffect(() => {
-    if (!highlightedId || !rows?.length) return;
+    if (!highlightedId || !rows?.length || page !== undefined) return;
     const element = document.getElementById("feedback-card-" + highlightedId);
     element?.scrollIntoView({ behavior: "smooth", block: "center" });
-  }, [highlightedId, rows]);
+  }, [highlightedId, page, rows]);
 
   async function updateStatus(row: FeedbackRow, nextStatus: FeedbackStatus) {
     if (nextStatus === row.status || savingIds.has(row.id)) return;
-    const previousStatus = row.status;
-
     setSavingIds((prev) => new Set(prev).add(row.id));
-    setRows((current) =>
-      current?.map((item) =>
-        item.id === row.id ? { ...item, status: nextStatus } : item,
-      ),
-    );
 
     try {
-      const response = await adminRequest("feedbacks/" + row.id, {
+      await adminRequest("feedbacks/" + row.id, {
         method: "PATCH",
         headers: jsonHeaders,
         body: JSON.stringify({ status: nextStatus }),
       });
-      const updated = (await response.json()) as FeedbackRow;
-      setRows((current) =>
-        current?.map((item) => (item.id === updated.id ? updated : item)),
-      );
+      if (filter !== "ALL" && data?.items.length === 1) setPage(Math.max(1, data.page - 1));
+      setRevision((value) => value + 1);
       const label = statusOptions.find((opt) => opt.value === nextStatus)?.label ?? nextStatus;
       showToast(`Đã cập nhật trạng thái phản ánh #${row.id} thành "${label}".`, "success");
     } catch (failure) {
-      setRows((current) =>
-        current?.map((item) =>
-          item.id === row.id ? { ...item, status: previousStatus } : item,
-        ),
-      );
       showToast(
         failure instanceof Error ? failure.message : "Chưa cập nhật được trạng thái.",
         "error",
@@ -131,7 +116,10 @@ export default function FeedbacksManager() {
       await adminRequest("feedbacks/" + confirmDelete.id, { method: "DELETE" });
       const deletedId = confirmDelete.id;
       setConfirmDelete(undefined);
-      setRows((current) => current?.filter((item) => item.id !== deletedId));
+      if (data && (data.items.length === 1 || deletedId === highlightedId)) {
+        setPage(Math.max(1, data.page - (data.items.length === 1 ? 1 : 0)));
+      }
+      setRevision((value) => value + 1);
       showToast(`Đã xóa phản ánh #${deletedId}.`, "success");
     } catch (failure) {
       showToast(
@@ -143,22 +131,8 @@ export default function FeedbacksManager() {
     }
   }
 
-  const counts = {
-    ALL: rows?.length ?? 0,
-    PENDING: rows?.filter((r) => r.status === "PENDING").length ?? 0,
-    PROCESSING: rows?.filter((r) => r.status === "PROCESSING").length ?? 0,
-    RESOLVED: rows?.filter((r) => r.status === "RESOLVED").length ?? 0,
-  };
-
-  const searchTerm = query.trim().toLocaleLowerCase("vi");
-  const visibleRows = rows?.filter((row) => {
-    if (filter !== "ALL" && row.status !== filter) return false;
-    if (!searchTerm) return true;
-    return [row.id, row.title, row.content, row.senderName, row.senderPhone, row.location]
-      .join(" ")
-      .toLocaleLowerCase("vi")
-      .includes(searchTerm);
-  });
+  const counts = data?.counts;
+  const changing = deleting || !!confirmDelete || savingIds.size > 0;
 
   return (
     <section className={styles.section} aria-labelledby="feedbacks-title">
@@ -169,20 +143,20 @@ export default function FeedbacksManager() {
             Cập nhật trạng thái xử lý trực tiếp trên từng phản ánh.
           </p>
         </div>
-        <div className={styles.feedbackStats}>
-          <span>Chờ xử lý: <strong>{counts.PENDING}</strong></span>
-          <span>Đang xử lý: <strong>{counts.PROCESSING}</strong></span>
-          <span>Đã giải quyết: <strong>{counts.RESOLVED}</strong></span>
-        </div>
+        {counts && <div className={styles.feedbackStats}>
+          <span>Chờ xử lý: <strong>{counts.pending}</strong></span>
+          <span>Đang xử lý: <strong>{counts.processing}</strong></span>
+          <span>Đã giải quyết: <strong>{counts.resolved}</strong></span>
+        </div>}
       </div>
 
       <div className={styles.feedbackToolbar}>
         <div className={styles.filterTabs} role="tablist" aria-label="Lọc phản ánh theo trạng thái">
           {[
-            { key: "ALL" as const, label: `Tất cả (${counts.ALL})` },
-            { key: "PENDING" as const, label: `Chờ xử lý (${counts.PENDING})` },
-            { key: "PROCESSING" as const, label: `Đang xử lý (${counts.PROCESSING})` },
-            { key: "RESOLVED" as const, label: `Đã giải quyết (${counts.RESOLVED})` },
+            { key: "ALL" as const, label: "Tất cả", count: counts?.all },
+            { key: "PENDING" as const, label: "Chờ xử lý", count: counts?.pending },
+            { key: "PROCESSING" as const, label: "Đang xử lý", count: counts?.processing },
+            { key: "RESOLVED" as const, label: "Đã giải quyết", count: counts?.resolved },
           ].map((tab) => (
             <button
               key={tab.key}
@@ -191,9 +165,10 @@ export default function FeedbacksManager() {
               aria-selected={filter === tab.key}
               data-active={filter === tab.key}
               className={styles.filterTab}
-              onClick={() => setFilter(tab.key)}
+              disabled={changing}
+              onClick={() => { setFilter(tab.key); setPage(1); }}
             >
-              {tab.label}
+              {tab.label}{tab.count !== undefined && ` (${tab.count})`}
             </button>
           ))}
         </div>
@@ -202,7 +177,9 @@ export default function FeedbacksManager() {
           <input
             type="search"
             value={query}
-            onChange={(event) => setQuery(event.target.value)}
+            maxLength={120}
+            disabled={changing}
+            onChange={(event) => { setQuery(event.target.value); setPage(1); }}
             placeholder="Tìm theo tiêu đề, người gửi, SĐT, địa chỉ…"
             aria-label="Tìm kiếm phản ánh"
           />
@@ -227,14 +204,14 @@ export default function FeedbacksManager() {
         </div>
       )}
 
-      {!rows && !error && <p role="status">Đang tải danh sách phản ánh…</p>}
-      {rows && visibleRows?.length === 0 && (
+      {!rows && loading && <p role="status">Đang tải danh sách phản ánh…</p>}
+      {rows?.length === 0 && (
         <p className={styles.emptyBox}>Không có phản ánh nào phù hợp.</p>
       )}
 
-      {!!visibleRows?.length && (
+      {!!rows?.length && (
         <ul className={styles.feedbackList}>
-          {visibleRows.map((row) => {
+          {rows.map((row) => {
             const isSaving = savingIds.has(row.id);
             const isHighlighted = highlightedId === row.id;
             const validAttachments = row.imageUrls
@@ -261,7 +238,7 @@ export default function FeedbacksManager() {
                     <select
                       id={"status-" + row.id}
                       value={row.status}
-                      disabled={isSaving}
+                      disabled={isSaving || loading || !!confirmDelete}
                       data-status={row.status}
                       className={styles.statusSelect}
                       onChange={(event) =>
@@ -332,7 +309,7 @@ export default function FeedbacksManager() {
                   <button
                     type="button"
                     className={styles.deleteBtn}
-                    disabled={deleting || isSaving}
+                    disabled={changing || loading}
                     onClick={() => setConfirmDelete(row)}
                   >
                     Xóa
@@ -343,6 +320,9 @@ export default function FeedbacksManager() {
           })}
         </ul>
       )}
+
+      {data && <AdminPagination page={data.page} totalPages={data.totalPages}
+        total={data.total} unit="phản ánh" disabled={changing || loading} onPageChange={setPage} />}
 
       {previewSrc && (
         <div

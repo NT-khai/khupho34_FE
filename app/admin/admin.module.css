@@ -318,6 +318,13 @@
   object-fit: contain;
 }
 
+.section .resolutionsWorkspace {
+  grid-template-columns: minmax(14rem, 29%) minmax(0, 1fr);
+}
+@media (max-width: 64rem) {
+  .section .resolutionsWorkspace { grid-template-columns: minmax(0, 1fr); }
+}
+
 /* Admin Pagination */
 .pagination {
   display: flex;
@@ -339,6 +346,7 @@
   align-items: center;
   gap: .3rem;
 }
+.paginationEntry { display: inline-flex; align-items: center; gap: .3rem; }
 .paginationBtn, .paginationPageBtn {
   display: inline-flex;
   align-items: center;
@@ -370,6 +378,7 @@
   background: var(--deep-red);
   border-color: var(--deep-red);
   color: #fff;
+  opacity: 1;
 }
 .paginationSummary {
   color: var(--muted);

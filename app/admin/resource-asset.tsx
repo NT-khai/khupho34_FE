@@ -8,18 +8,9 @@ import { previewUrl } from "./posts/post-media";
 import type { Asset } from "./resources";
 import styles from "./admin.module.css";
 
-function assetUrl(value: string, type: Asset["kind"]): string | null {
-  if (type === "pdf" && value.startsWith("/uploads/resolutions/")) {
-    const name = value.slice("/uploads/resolutions/".length);
-    return /^[\da-f-]+\.pdf$/.test(name) ? "/api/admin/resolution-files/" + name : null;
-  }
-  return previewUrl(value);
-}
-
 export function AssetDisplay({ asset, value }: { asset: Asset; value: string | null }) {
-  const url = value ? assetUrl(value, asset.kind) : null;
+  const url = previewUrl(value);
   if (!url) return "—";
-  if (asset.kind === "pdf") return <a className={styles.link} href={url} target="_blank" rel="noreferrer">Mở PDF</a>;
   return <div className={styles.assetThumbnail}><Image src={url} alt={asset.title} width={128} height={80} unoptimized /></div>;
 }
 
@@ -78,11 +69,12 @@ export default function ResourceAsset({ asset, value, creating }: { asset: Asset
         </div>
         {removed && <input type="hidden" name="removeFile" value="true" />}
         {selected && <p>{selected.name}</p>}
+        {pdf && !selected && value && <p className={forms.muted}>Đang dùng tệp PDF hiện tại.</p>}
         {removed && <p className={forms.muted}>Logo sẽ được gỡ khi lưu.</p>}
         {error && <p role="alert" className={forms.error}>{error}</p>}
       </div>
-      {selected?.url ? <AssetDisplay asset={asset} value={selected.url} /> :
-        !selected && value && !removed ? <AssetDisplay asset={asset} value={value} /> : null}
+      {!pdf && !removed && (selected?.url || (!selected && value)) &&
+        <AssetDisplay asset={asset} value={selected?.url ?? value} />}
     </section>
   );
 }
