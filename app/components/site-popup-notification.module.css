@@ -1,0 +1,43 @@
+.dialog {
+  width: min(100% - 2rem, 36rem);
+  max-height: calc(100dvh - 2rem);
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: 1rem;
+  background: var(--surface);
+  color: var(--ink);
+  box-shadow: 0 18px 48px #14091045;
+  overscroll-behavior: contain;
+}
+
+.dialog::backdrop {
+  background: #14091085;
+}
+
+.content {
+  display: grid;
+  gap: 1rem;
+  padding: clamp(1rem, 4vw, 1.6rem);
+  overflow-wrap: anywhere;
+}
+
+.content h2 {
+  color: var(--brand-ink);
+  font-size: clamp(1.2rem, 3vw, 1.55rem);
+}
+
+.content p {
+  white-space: pre-wrap;
+}
+
+.image {
+  width: 100%;
+  height: auto;
+  max-height: 55dvh;
+  object-fit: contain;
+  border-radius: 0.5rem;
+}
+
+.content button {
+  justify-self: end;
+}
