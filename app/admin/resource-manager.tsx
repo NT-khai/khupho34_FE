@@ -5,7 +5,9 @@ import forms from "@/app/components/forms.module.css";
 import { showToast } from "@/app/components/toast";
 import { jsonHeaders } from "@/app/session-api";
 import { adminRequest } from "./admin-request";
+import AdminDialog from "./admin-dialog";
 import AdminPagination from "./admin-pagination";
+import DeleteConfirmation from "./delete-confirmation";
 import { bannerStatus, type Field, type Resource } from "./resources";
 import ResourceAsset, { AssetDisplay } from "./resource-asset";
 import ResolutionsWorkspace from "./resolutions-workspace";
@@ -110,12 +112,6 @@ function displayValue(key: string, row: Row, fields: readonly Field[]) {
   )
     return value.slice(0, 10);
   return String(value);
-}
-
-function openEditorDialog(dialog: HTMLDialogElement | null) {
-  if (!dialog) return;
-  dialog.showModal();
-  return () => dialog.close();
 }
 
 export default function ResourceManager({
@@ -249,23 +245,13 @@ export default function ResourceManager({
 
   async function remove() {
     if (!confirm) return;
-    setBusy(true);
-    try {
-      await adminRequest(path + "/" + confirm.id, { method: "DELETE" });
-      setConfirm(undefined);
-      if (editor?.id === confirm.id) setEditor(undefined);
-      if (pagination && rows?.length === 1)
-        setPage(Math.max(1, pagination.page - 1));
-      showToast("Đã xóa.", "success");
-      setRevision((value) => value + 1);
-    } catch (failure) {
-      showToast(
-        failure instanceof Error ? failure.message : "Chưa xóa được dữ liệu.",
-        "error",
-      );
-    } finally {
-      setBusy(false);
-    }
+    await adminRequest(path + "/" + confirm.id, { method: "DELETE" });
+    setConfirm(undefined);
+    if (editor?.id === confirm.id) setEditor(undefined);
+    if (pagination && rows?.length === 1)
+      setPage(Math.max(1, pagination.page - 1));
+    showToast("Đã xóa.", "success");
+    setRevision((value) => value + 1);
   }
 
   const editorForm = editor !== undefined && (
@@ -349,50 +335,30 @@ export default function ResourceManager({
         </p>
       )}
       {editingUser ? (
-        <dialog
-          className={styles.editorDialog}
-          aria-labelledby="user-editor-title"
-          ref={openEditorDialog}
-          onCancel={(event) => {
-            event.preventDefault();
-            if (!busy) setEditor(undefined);
-          }}
+        <AdminDialog
+          labelledBy="user-editor-title"
+          busy={busy}
+          onDismiss={() => setEditor(undefined)}
         >
           {editorForm}
-        </dialog>
+        </AdminDialog>
       ) : (
         editorForm
       )}
       {confirm && (
-        <div className={forms.card} role="alert">
-          <p>
-            {resolutions
+        <DeleteConfirmation
+          message={
+            resolutions
               ? `Xóa nghị quyết “${confirm.title}”?`
               : banners
                 ? "Xóa banner đã chọn?"
                 : confirmName
                   ? `Xóa mục “${confirmName}”?`
-                  : "Xóa mục đã chọn?"}
-          </p>
-          <div className={forms.actions}>
-            <button
-              type="button"
-              className={forms.primary}
-              disabled={busy}
-              onClick={remove}
-            >
-              Xác nhận xóa
-            </button>
-            <button
-              type="button"
-              className={forms.secondary}
-              disabled={busy}
-              onClick={() => setConfirm(undefined)}
-            >
-              Hủy
-            </button>
-          </div>
-        </div>
+                  : "Xóa mục đã chọn?"
+          }
+          onConfirm={remove}
+          onDismiss={() => setConfirm(undefined)}
+        />
       )}
       {!rows && loading && <p role="status">Đang tải dữ liệu…</p>}
       {rows?.length === 0 && <p>Chưa có dữ liệu.</p>}
@@ -400,7 +366,7 @@ export default function ResourceManager({
         (resolutions ? (
           <ResolutionsWorkspace
             rows={rows}
-            disabled={busy || loading || !!confirm}
+            disabled={busy || loading}
             pagination={pageControls}
             onEdit={setEditor}
             onRemove={setConfirm}
@@ -471,6 +437,7 @@ export default function ResourceManager({
                         <button
                           type="button"
                           className={forms.secondary}
+                          aria-haspopup="dialog"
                           disabled={busy || loading}
                           onClick={() => setConfirm(row)}
                         >

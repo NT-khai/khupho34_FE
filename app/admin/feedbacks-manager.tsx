@@ -9,6 +9,7 @@ import Icon from "@/app/components/ui-icon";
 import { jsonHeaders } from "@/app/session-api";
 import { adminRequest } from "./admin-request";
 import AdminPagination from "./admin-pagination";
+import DeleteConfirmation from "./delete-confirmation";
 import styles from "./admin.module.css";
 import { useAdminList, type AdminPage } from "./use-admin-list";
 
@@ -60,7 +61,6 @@ function FeedbackList({ highlightedId }: { highlightedId: string | null }) {
   const [query, setQuery] = useState("");
   const [savingIds, setSavingIds] = useState<Set<string>>(() => new Set());
   const [confirmDelete, setConfirmDelete] = useState<FeedbackRow>();
-  const [deleting, setDeleting] = useState(false);
   const [previewSrc, setPreviewSrc] = useState<string | null>(null);
   const [revision, setRevision] = useState(0);
 
@@ -126,28 +126,18 @@ function FeedbackList({ highlightedId }: { highlightedId: string | null }) {
 
   async function removeFeedback() {
     if (!confirmDelete) return;
-    setDeleting(true);
-    try {
-      await adminRequest("feedbacks/" + confirmDelete.id, { method: "DELETE" });
-      const deletedId = confirmDelete.id;
-      setConfirmDelete(undefined);
-      if (data && (data.items.length === 1 || deletedId === highlightedId)) {
-        setPage(Math.max(1, data.page - (data.items.length === 1 ? 1 : 0)));
-      }
-      setRevision((value) => value + 1);
-      showToast("Đã xóa phản ánh.", "success");
-    } catch (failure) {
-      showToast(
-        failure instanceof Error ? failure.message : "Chưa xóa được phản ánh.",
-        "error",
-      );
-    } finally {
-      setDeleting(false);
+    await adminRequest("feedbacks/" + confirmDelete.id, { method: "DELETE" });
+    const deletedId = confirmDelete.id;
+    setConfirmDelete(undefined);
+    if (data && (data.items.length === 1 || deletedId === highlightedId)) {
+      setPage(Math.max(1, data.page - (data.items.length === 1 ? 1 : 0)));
     }
+    setRevision((value) => value + 1);
+    showToast("Đã xóa phản ánh.", "success");
   }
 
   const counts = data?.counts;
-  const changing = deleting || !!confirmDelete || savingIds.size > 0;
+  const changing = !!confirmDelete || savingIds.size > 0;
 
   return (
     <section className={styles.section} aria-labelledby="feedbacks-title">
@@ -239,29 +229,11 @@ function FeedbackList({ highlightedId }: { highlightedId: string | null }) {
       )}
 
       {confirmDelete && (
-        <div className={forms.card} role="alert">
-          <p>
-            Xác nhận xóa phản ánh &ldquo;{confirmDelete.title}&rdquo;?
-          </p>
-          <div className={forms.actions}>
-            <button
-              type="button"
-              className={forms.primary}
-              disabled={deleting}
-              onClick={() => void removeFeedback()}
-            >
-              {deleting ? "Đang xóa…" : "Xác nhận xóa"}
-            </button>
-            <button
-              type="button"
-              className={forms.secondary}
-              disabled={deleting}
-              onClick={() => setConfirmDelete(undefined)}
-            >
-              Hủy
-            </button>
-          </div>
-        </div>
+        <DeleteConfirmation
+          message={`Xóa phản ánh “${confirmDelete.title}”?`}
+          onConfirm={removeFeedback}
+          onDismiss={() => setConfirmDelete(undefined)}
+        />
       )}
 
       {!rows && loading && <p role="status">Đang tải danh sách phản ánh…</p>}
@@ -374,7 +346,8 @@ function FeedbackList({ highlightedId }: { highlightedId: string | null }) {
                   <button
                     type="button"
                     className={styles.deleteBtn}
-                    disabled={changing || loading}
+                    aria-haspopup="dialog"
+                    disabled={savingIds.size > 0 || loading}
                     onClick={() => setConfirmDelete(row)}
                   >
                     Xóa

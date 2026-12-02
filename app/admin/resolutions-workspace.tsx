@@ -185,6 +185,7 @@ export default function ResolutionsWorkspace({
             <button
               type="button"
               className={forms.secondary}
+              aria-haspopup="dialog"
               disabled={disabled}
               onClick={() => onRemove(selected)}
             >

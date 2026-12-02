@@ -29,8 +29,8 @@
 .table td { max-width: 25rem; overflow-wrap: anywhere; }
 .table tr:last-child td { border-bottom: 0; }
 .rowActions { min-width: 12rem; }
-.editorDialog {
-  width: min(calc(100% - 2rem), 42rem);
+.dialog {
+  width: min(calc(100% - 2rem), var(--dialog-width, 42rem));
   max-height: calc(100dvh - 2rem);
   padding: 0;
   border: 0;
@@ -39,7 +39,11 @@
   color: var(--ink);
   overscroll-behavior: contain;
 }
-.editorDialog::backdrop { background: #14091080; }
+.dialog::backdrop { background: #14091080; }
+.dialog:has(.deleteConfirmation) { --dialog-width: 28rem; }
+.deleteConfirmation { overflow-wrap: anywhere; }
+.deleteConfirmation h2 { font-size: 1.25rem; }
+.deleteConfirmation > div { justify-content: flex-end; }
 .link { color: var(--red); text-decoration: underline; text-underline-offset: .18em; }
 .attachments { display: flex; align-items: start; flex-wrap: wrap; gap: .7rem; }
 .attachments img { width: 8rem; height: 6rem; object-fit: cover; border-radius: .4rem; }

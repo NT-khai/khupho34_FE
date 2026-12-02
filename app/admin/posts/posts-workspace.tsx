@@ -8,6 +8,7 @@ import forms from "@/app/components/forms.module.css";
 import { adminRequest } from "../admin-request";
 import AdminPagination from "../admin-pagination";
 import { AdminSessionContext } from "../admin-shell";
+import DeleteConfirmation from "../delete-confirmation";
 import { useAdminList, type AdminPage } from "../use-admin-list";
 import PostEditor from "./post-editor";
 import {
@@ -99,22 +100,12 @@ export default function PostsWorkspace() {
   }
 
   async function remove(post: Post) {
-    setBusy(true);
-    try {
-      await adminRequest("posts/" + post.id, { method: "DELETE" });
-      if (pagination?.items.length === 1)
-        setPage(Math.max(1, pagination.page - 1));
-      setReload((value) => value + 1);
-      setRemoving(undefined);
-      showToast("Đã xóa bài viết.", "success");
-    } catch (failure) {
-      showToast(
-        failure instanceof Error ? failure.message : "Chưa xóa được bài viết.",
-        "error",
-      );
-    } finally {
-      setBusy(false);
-    }
+    await adminRequest("posts/" + post.id, { method: "DELETE" });
+    if (pagination?.items.length === 1)
+      setPage(Math.max(1, pagination.page - 1));
+    setReload((value) => value + 1);
+    setRemoving(undefined);
+    showToast("Đã xóa bài viết.", "success");
   }
 
   return (
@@ -164,29 +155,11 @@ export default function PostsWorkspace() {
       )}
       {!pagination && posts.loading && <p role="status">Đang tải bài viết…</p>}
       {removing && (
-        <div className={forms.card}>
-          <p>
-            Xóa bài viết <strong>{removing.title}</strong>?
-          </p>
-          <div className={forms.actions}>
-            <button
-              className={forms.primary}
-              type="button"
-              disabled={busy}
-              onClick={() => void remove(removing)}
-            >
-              Xác nhận xóa
-            </button>
-            <button
-              className={forms.secondary}
-              type="button"
-              disabled={busy}
-              onClick={() => setRemoving(undefined)}
-            >
-              Hủy
-            </button>
-          </div>
-        </div>
+        <DeleteConfirmation
+          message={`Xóa bài viết “${removing.title}”?`}
+          onConfirm={() => remove(removing)}
+          onDismiss={() => setRemoving(undefined)}
+        />
       )}
       {pagination?.items.length === 0 && (
         <p className={styles.empty}>
@@ -230,6 +203,7 @@ export default function PostsWorkspace() {
                   <button
                     className={styles.deleteButton}
                     type="button"
+                    aria-haspopup="dialog"
                     disabled={busy || posts.loading}
                     onClick={() => setRemoving(post)}
                   >
