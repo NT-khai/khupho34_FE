@@ -24,7 +24,7 @@ export function previewUrl(value: string | null): string | null {
   if (!value || /[\s\\\p{Cc}]/u.test(value)) return null;
   if (value.startsWith("/uploads/post-images/")) {
     const filename = value.slice("/uploads/post-images/".length);
-    return /^[\da-f-]+\.webp$/.test(filename) ? "/api/admin/post-images/" + filename : null;
+    return /^[\da-f-]+\.(?:png|webp)$/.test(filename) ? "/api/admin/post-images/" + filename : null;
   }
   if (value.startsWith("/") && !value.startsWith("//")) return value;
   return /^https?:\/\/[^/]/i.test(value) || value.startsWith("blob:") ? value : null;

@@ -172,7 +172,7 @@ export function newsImageSrc(value: string | null): string | null {
   if (!src || /[\s\\\p{Cc}]/u.test(src)) return null;
   if (src.startsWith("/uploads/post-images/")) {
     const filename = src.slice("/uploads/post-images/".length);
-    return /^[\da-f-]+\.webp$/.test(filename) ? "/api/public/news/images/" + filename : null;
+    return /^[\da-f-]+\.(?:png|webp)$/.test(filename) ? "/api/public/news/images/" + filename : null;
   }
   if (src.startsWith("/") && !src.startsWith("//")) return src;
   return /^https?:\/\/[^/]/i.test(src) ? src : null;
