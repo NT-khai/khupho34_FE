@@ -21,13 +21,6 @@ export default function FeedbackPage() {
         <h1>Phản ánh và góp ý</h1>
       </header>
       <FeedbackForm />
-      <section className="contact-panel" aria-labelledby="contact-title">
-        <span className="icon-tile gold"><Icon name="pin" /></span>
-        <div>
-          <h2 id="contact-title">Liên hệ với địa phương</h2>
-          <p>Để phản ánh vấn đề hoặc góp ý về hoạt động của khu phố, bạn có thể liên hệ Ban điều hành Khu phố 34 hoặc UBND phường Thủ Đức.</p>
-        </div>
-      </section>
     </div>
   );
 }

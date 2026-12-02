@@ -2,8 +2,9 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import NewsImage from "@/app/components/news-image";
-import NewsList, { NewsMessage } from "@/app/components/news-list";
+import { NewsMessage } from "@/app/components/news-list";
 import { getCategoryNews } from "@/app/news-api";
+import CategoryNewsView from "./category-news-view";
 
 type NewsPageProps = PageProps<"/tin-tuc/[slug]">;
 
@@ -22,7 +23,11 @@ export default async function NewsPage({ params }: NewsPageProps) {
   const category = await getCategoryNews(slug);
   if (category === null) notFound();
   if (!category) {
-    return <div className="container news-page"><NewsMessage>Chưa tải được danh mục tin tức.</NewsMessage></div>;
+    return (
+      <div className="container news-page">
+        <NewsMessage>Chưa tải được danh mục tin tức.</NewsMessage>
+      </div>
+    );
   }
 
   return (
@@ -31,14 +36,16 @@ export default async function NewsPage({ params }: NewsPageProps) {
         <Link href="/">Trang chủ</Link>
         <span aria-hidden="true">/</span>
         <span>Tin tức</span>
+        <span aria-hidden="true">/</span>
+        <span aria-current="page">{category.name}</span>
       </nav>
       <header className="panel news-heading">
         <NewsImage source={category.logoUrl} size={76} fallback="/logo.webp" />
         <h1>{category.name}</h1>
       </header>
-      <section aria-labelledby="latest-news">
+      <section aria-labelledby="latest-news" className="news-feed-section">
         <h2 id="latest-news" className="section-title">Tin tức và hoạt động</h2>
-        <NewsList posts={category.posts.map((post) => ({ ...post, categorySlug: category.slug }))} />
+        <CategoryNewsView slug={category.slug} initialData={category} />
       </section>
     </div>
   );

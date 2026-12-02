@@ -1,9 +1,10 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import NewsImage from "@/app/components/news-image";
-import { NewsDate, NewsMessage } from "@/app/components/news-list";
+import { NewsMessage } from "@/app/components/news-list";
 import { getNewsPost, newsCategoryHref } from "@/app/news-api";
+import PostFooter from "./post-footer";
+import PostGallery from "./post-gallery";
 
 type NewsPostPageProps = PageProps<"/tin-tuc/[slug]/[id]">;
 
@@ -19,7 +20,11 @@ export default async function NewsPostPage({ params }: NewsPostPageProps) {
   const post = await getNewsPost(slug, id);
   if (post === null) notFound();
   if (!post) {
-    return <div className="container news-page"><NewsMessage>Chưa tải được bài viết.</NewsMessage></div>;
+    return (
+      <div className="container news-page">
+        <NewsMessage>Chưa tải được bài viết.</NewsMessage>
+      </div>
+    );
   }
 
   return (
@@ -32,19 +37,19 @@ export default async function NewsPostPage({ params }: NewsPostPageProps) {
       <article className="panel news-article">
         <header>
           <h1>{post.title}</h1>
-          <p><NewsDate timestamp={post.publishedAt} /></p>
         </header>
-        <div className="news-cover">
-          <NewsImage source={post.thumbnailUrl} size={960} />
-        </div>
+        <PostGallery
+          title={post.title}
+          thumbnailUrl={post.thumbnailUrl}
+          imageUrls={post.imageUrls}
+        />
         <div className="news-content">{post.content}</div>
-        {post.imageUrls.length > 0 && (
-          <div className="news-gallery">
-            {post.imageUrls.map((source, index) => (
-              <NewsImage key={index} source={source} size={520} />
-            ))}
-          </div>
-        )}
+        <PostFooter
+          postId={post.id}
+          createdAt={post.publishedAt || post.createdAt}
+          initialLikesCount={post.likesCount}
+          initialComments={post.comments}
+        />
       </article>
     </div>
   );

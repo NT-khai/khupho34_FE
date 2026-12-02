@@ -1,11 +1,15 @@
 import Image from "next/image";
 import Link from "next/link";
 import { Suspense } from "react";
-import { getNewsCategories } from "../news-api";
+import { getLatestNews, getNewsCategories } from "../news-api";
 import Menu from "./menu";
 
 async function NewsMenu() {
-  return <Menu categories={await getNewsCategories()} />;
+  const [categories, latestPostsPage] = await Promise.all([
+    getNewsCategories(),
+    getLatestNews(1),
+  ]);
+  return <Menu categories={categories} latestPosts={latestPostsPage?.posts} />;
 }
 
 export default function Header() {

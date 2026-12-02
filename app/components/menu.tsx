@@ -3,18 +3,24 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useRef, useState } from "react";
-import type { NewsCategory } from "../news-api";
+import type { LatestPost, NewsCategory } from "../news-api";
+import PublicNotifications from "./public-notifications";
 import ThemeToggle from "./theme-toggle";
 import Icon from "./ui-icon";
 
 const links = [
   ["/", "Trang chủ"],
   ["/gioi-thieu", "Giới thiệu"],
+  ["/nghi-quyet", "Nghị quyết"],
   ["/phan-anh", "Phản ánh"],
 ];
 
-export default function Menu({ categories }: {
+export default function Menu({
+  categories,
+  latestPosts,
+}: {
   categories: NewsCategory[] | null | undefined;
+  latestPosts?: LatestPost[] | null | undefined;
 }) {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
@@ -62,7 +68,14 @@ export default function Menu({ categories }: {
         data-open={open}
       >
         {links.map(([href, label]) => (
-          <Link key={href} href={href} aria-current={pathname === href ? "page" : undefined} onNavigate={closeNavigation}>{label}</Link>
+          <Link
+            key={href}
+            href={href}
+            aria-current={pathname === href ? "page" : undefined}
+            onNavigate={closeNavigation}
+          >
+            {label}
+          </Link>
         ))}
         <details
           className="news-menu"
@@ -73,7 +86,9 @@ export default function Menu({ categories }: {
             }
           }}
         >
-          <summary ref={newsToggleRef}>Tin tức <Icon name="chevron" /></summary>
+          <summary ref={newsToggleRef}>
+            Tin tức <Icon name="chevron" />
+          </summary>
           <ul className="news-menu-list">
             {categories?.map(({ slug, name }) => (
               <li key={slug}>
@@ -81,7 +96,9 @@ export default function Menu({ categories }: {
                   href={`/tin-tuc/${encodeURIComponent(slug)}`}
                   aria-current={pathname === `/tin-tuc/${encodeURIComponent(slug)}` ? "page" : undefined}
                   onNavigate={closeNavigation}
-                >{name}</Link>
+                >
+                  {name}
+                </Link>
               </li>
             ))}
             {!categories?.length && (
@@ -93,14 +110,7 @@ export default function Menu({ categories }: {
         </details>
       </nav>
       <ThemeToggle />
-      <Link
-        className="notification-link"
-        href="/#thong-bao"
-        aria-label="Thông báo"
-        onNavigate={closeNavigation}
-      >
-        <Icon name="bell" />
-      </Link>
+      <PublicNotifications initialPosts={latestPosts} onNavigate={closeNavigation} />
     </div>
   );
 }
