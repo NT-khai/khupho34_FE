@@ -15,16 +15,18 @@ export default function AdminDialog({
   busy,
   onDismiss,
   children,
+  className,
 }: {
   labelledBy: string;
   describedBy?: string;
   busy: boolean;
   onDismiss: () => void;
   children: ReactNode;
+  className?: string;
 }) {
   return (
     <dialog
-      className={styles.dialog}
+      className={className ? `${styles.dialog} ${className}` : styles.dialog}
       aria-labelledby={labelledBy}
       aria-describedby={describedBy}
       ref={openDialog}

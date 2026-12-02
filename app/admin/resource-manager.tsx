@@ -2,16 +2,19 @@
 
 import { useState, type FormEvent } from "react";
 import forms from "@/app/components/forms.module.css";
+import Icon from "@/app/components/ui-icon";
 import { showToast } from "@/app/components/toast";
 import { jsonHeaders } from "@/app/session-api";
 import { adminRequest } from "./admin-request";
 import AdminDialog from "./admin-dialog";
 import AdminPagination from "./admin-pagination";
 import DeleteConfirmation from "./delete-confirmation";
+import PopupNotificationsWorkspace from "./popup-notifications-workspace";
 import { bannerStatus, type Field, type Resource } from "./resources";
 import ResourceAsset, { AssetDisplay } from "./resource-asset";
 import ResolutionsWorkspace from "./resolutions-workspace";
 import styles from "./admin.module.css";
+import popupStyles from "./popup-notifications.module.css";
 import { useAdminList, type AdminPage } from "./use-admin-list";
 
 type RecordValue = string | number | string[] | null;
@@ -41,7 +44,9 @@ function fieldValue(field: Field, row: Row | null) {
   }
   if (field.type === "datetime-local") {
     const timestamp = typeof value === "string" ? Date.parse(value) : NaN;
-    return Number.isFinite(timestamp) ? dateTimeInputFormat.format(timestamp).replace(" ", "T") : "";
+    return Number.isFinite(timestamp)
+      ? dateTimeInputFormat.format(timestamp).replace(" ", "T")
+      : "";
   }
   return Array.isArray(value) ? value.join("\n") : String(value);
 }
@@ -58,9 +63,11 @@ function buildBody(
     if (original && value === fieldValue(field, original)) continue;
     if (value) {
       body[field.name] =
-        field.type === "number" ? Number(value)
-          : field.type === "datetime-local" ? value + "+07:00"
-          : value;
+        field.type === "number"
+          ? Number(value)
+          : field.type === "datetime-local"
+            ? value + "+07:00"
+            : value;
     } else if (original && field.nullable) {
       body[field.name] = null;
     }
@@ -119,7 +126,8 @@ function displayValue(key: string, row: Row, fields: readonly Field[]) {
   const options = field?.options;
   if (options)
     return options.find(([id]) => id === value)?.[1] ?? String(value);
-  if (field?.type === "datetime-local") return fieldValue(field, row).replace("T", " ");
+  if (field?.type === "datetime-local")
+    return fieldValue(field, row).replace("T", " ");
   if (
     (key === "publishedAt" || key === "issuedAt") &&
     typeof value === "string"
@@ -152,13 +160,23 @@ export default function ResourceManager({
   const resolutions = path === "resolutions";
   const users = path === "users";
   const editingUser = users && !!editor;
+  const popups = path === "popup-notifications";
+  const editorInDialog = editor !== undefined && (editingUser || popups);
   const confirmName = confirm?.name ?? confirm?.fullName;
   const pageControls = pagination && (
     <AdminPagination
       page={pagination.page}
       totalPages={pagination.totalPages}
       total={pagination.total}
-      unit={users ? "người dùng" : resolutions ? "nghị quyết" : "mục"}
+      unit={
+        users
+          ? "người dùng"
+          : resolutions
+            ? "nghị quyết"
+            : popups
+              ? "popup"
+              : "mục"
+      }
       disabled={busy || loading || !!confirm}
       onPageChange={setPage}
     />
@@ -190,10 +208,13 @@ export default function ResourceManager({
         });
       } else {
         const body = buildBody(data, resource.fields, editor ?? null);
-        if (path === "popup-notifications" && ("startAt" in body || "endAt" in body)) {
+        if (popups && ("startAt" in body || "endAt" in body)) {
           body.startAt ??= editor?.startAt ?? null;
           if (!("endAt" in body)) body.endAt = editor?.endAt ?? null;
-          if (body.endAt && Date.parse(String(body.endAt)) <= Date.parse(String(body.startAt))) {
+          if (
+            body.endAt &&
+            Date.parse(String(body.endAt)) <= Date.parse(String(body.startAt))
+          ) {
             throw new Error("Thời gian kết thúc phải sau thời gian bắt đầu.");
           }
         }
@@ -234,7 +255,7 @@ export default function ResourceManager({
     } catch (failure) {
       const message =
         failure instanceof Error ? failure.message : "Chưa lưu được dữ liệu.";
-      if (editingUser) setEditorError(message);
+      if (editorInDialog) setEditorError(message);
       else showToast(message, "error");
     } finally {
       setBusy(false);
@@ -276,17 +297,25 @@ export default function ResourceManager({
   }
 
   const editorForm = editor !== undefined && (
-    <form className={forms.card} onSubmit={save} key={editor?.id ?? "new"}>
-      <h2 id={editingUser ? "user-editor-title" : undefined}>
-        {editingUser
-          ? "Chỉnh sửa người dùng"
-          : editor
-            ? "Chỉnh sửa"
-            : resource.upload
-              ? "Tải ảnh bài viết"
-              : "Tạo mới"}
+    <form
+      className={popups ? `${forms.card} ${popupStyles.editor}` : forms.card}
+      onSubmit={save}
+      key={editor?.id ?? "new"}
+    >
+      <h2 id={editorInDialog ? "resource-editor-title" : undefined}>
+        {popups
+          ? editor
+            ? "Chỉnh sửa popup"
+            : "Tạo popup"
+          : editingUser
+            ? "Chỉnh sửa người dùng"
+            : editor
+              ? "Chỉnh sửa"
+              : resource.upload
+                ? "Tải ảnh bài viết"
+                : "Tạo mới"}
       </h2>
-      {editingUser && editorError && (
+      {editorInDialog && editorError && (
         <p className={forms.error} role="alert">
           {editorError}
         </p>
@@ -339,8 +368,29 @@ export default function ResourceManager({
 
   return (
     <section className={styles.section}>
-      <h1>{resource.title}</h1>
-      {resource.allowCreate !== false && (
+      {popups ? (
+        <header className={popupStyles.header}>
+          <div>
+            <h1>{resource.title}</h1>
+            <p>Quản lý nội dung hiển thị khi khách mở website.</p>
+          </div>
+          <button
+            type="button"
+            className={forms.primary}
+            aria-haspopup="dialog"
+            disabled={busy}
+            onClick={() => {
+              setEditorError("");
+              setEditor(null);
+            }}
+          >
+            <Icon name="plus" /> Tạo popup
+          </button>
+        </header>
+      ) : (
+        <h1>{resource.title}</h1>
+      )}
+      {!popups && resource.allowCreate !== false && (
         <button
           type="button"
           className={forms.primary}
@@ -355,9 +405,9 @@ export default function ResourceManager({
           {error}
         </p>
       )}
-      {editingUser ? (
+      {editorInDialog ? (
         <AdminDialog
-          labelledBy="user-editor-title"
+          labelledBy="resource-editor-title"
           busy={busy}
           onDismiss={() => setEditor(undefined)}
         >
@@ -371,18 +421,28 @@ export default function ResourceManager({
           message={
             resolutions
               ? `Xóa nghị quyết “${confirm.title}”?`
-              : banners
-                ? "Xóa banner đã chọn?"
-                : confirmName
-                  ? `Xóa mục “${confirmName}”?`
-                  : "Xóa mục đã chọn?"
+              : popups
+                ? `Xóa popup “${confirm.title}”?`
+                : banners
+                  ? "Xóa banner đã chọn?"
+                  : confirmName
+                    ? `Xóa mục “${confirmName}”?`
+                    : "Xóa mục đã chọn?"
           }
           onConfirm={remove}
           onDismiss={() => setConfirm(undefined)}
         />
       )}
       {!rows && loading && <p role="status">Đang tải dữ liệu…</p>}
-      {rows?.length === 0 && <p>Chưa có dữ liệu.</p>}
+      {rows?.length === 0 &&
+        (popups ? (
+          <div className={popupStyles.empty}>
+            <Icon name="bell" />
+            <p>Chưa có thông báo popup.</p>
+          </div>
+        ) : (
+          <p>Chưa có dữ liệu.</p>
+        ))}
       {!!rows?.length &&
         (resolutions ? (
           <ResolutionsWorkspace
@@ -390,6 +450,16 @@ export default function ResourceManager({
             disabled={busy || loading}
             pagination={pageControls}
             onEdit={setEditor}
+            onRemove={setConfirm}
+          />
+        ) : popups ? (
+          <PopupNotificationsWorkspace
+            rows={rows}
+            disabled={busy || loading}
+            onEdit={(row) => {
+              setEditorError("");
+              setEditor(row);
+            }}
             onRemove={setConfirm}
           />
         ) : (
