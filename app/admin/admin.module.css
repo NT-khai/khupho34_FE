@@ -167,15 +167,6 @@
   color: var(--brand-ink);
   overflow-wrap: anywhere;
 }
-.feedbackId {
-  padding: .12rem .48rem;
-  border-radius: .35rem;
-  background: var(--paper);
-  border: 1px solid var(--line);
-  font-size: .8rem;
-  font-weight: 700;
-  color: var(--muted);
-}
 .feedbackStatusControl {
   display: flex;
   align-items: center;

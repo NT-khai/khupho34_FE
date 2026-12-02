@@ -802,44 +802,6 @@ export default function AdminDashboard() {
             Mở trang xử lý phản ánh →
           </Link>
         </section>
-
-        <section
-          className={styles.panel}
-          aria-labelledby="recent-activity-title"
-        >
-          <div className={styles.panelHeader}>
-            <div>
-              <h2 id="recent-activity-title">Hoạt động gần đây</h2>
-              <span className={styles.panelSub}>
-                Bài viết, bình luận, phản ánh và nghị quyết mới nhất
-              </span>
-            </div>
-          </div>
-          {recentActivities.length > 0 ? (
-            <ul className={styles.itemList}>
-              {recentActivities.map((activity) => (
-                <li key={activity.id}>
-                  <Link href={activity.href} className={styles.itemCard}>
-                    <div className={styles.itemBody}>
-                      <strong>{activity.title}</strong>
-                      <small>
-                        {activity.subtitle} ·{" "}
-                        {dateTimeFormat.format(new Date(activity.timestamp))}
-                      </small>
-                    </div>
-                    <span className={styles.activityType}>
-                      {activityTypeLabels[activity.type]}
-                    </span>
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          ) : (
-            <p className={styles.emptyText}>
-              Chưa có hoạt động nào được ghi nhận.
-            </p>
-          )}
-        </section>
       </div>
     </section>
   );

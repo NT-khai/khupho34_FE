@@ -126,6 +126,7 @@ export default function ResourceManager({
   const rows = Array.isArray(data) ? data : pagination?.items;
   const banners = path === "banners";
   const resolutions = path === "resolutions";
+  const confirmName = confirm?.name ?? confirm?.fullName;
   const pageControls = pagination && (
     <AdminPagination
       page={pagination.page}
@@ -274,7 +275,7 @@ export default function ResourceManager({
         <form className={forms.card} onSubmit={save} key={editor?.id ?? "new"}>
           <h2>
             {editor
-              ? "Chỉnh sửa #" + editor.id
+              ? "Chỉnh sửa"
               : resource.upload
                 ? "Tải ảnh bài viết"
                 : "Tạo mới"}
@@ -331,7 +332,9 @@ export default function ResourceManager({
               ? `Xóa nghị quyết “${confirm.title}”?`
               : banners
                 ? "Xóa banner đã chọn?"
-                : `Xóa mục #${confirm.id}?`}
+                : confirmName
+                  ? `Xóa mục “${confirmName}”?`
+                  : "Xóa mục đã chọn?"}
           </p>
           <div className={forms.actions}>
             <button
@@ -369,7 +372,6 @@ export default function ResourceManager({
             <table className={styles.table}>
               <thead>
                 <tr>
-                  {!banners && <th scope="col">ID</th>}
                   {resource.columns.map(([key, label]) => (
                     <th scope="col" key={key}>
                       {label}
@@ -381,7 +383,6 @@ export default function ResourceManager({
               <tbody>
                 {rows.map((row) => (
                   <tr key={row.id}>
-                    {!banners && <td>{row.id}</td>}
                     {resource.columns.map(([key]) => (
                       <td key={key}>
                         {banners && key === "status" ? (

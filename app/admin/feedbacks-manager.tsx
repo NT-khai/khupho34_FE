@@ -105,7 +105,7 @@ function FeedbackList({ highlightedId }: { highlightedId: string | null }) {
         statusOptions.find((opt) => opt.value === nextStatus)?.label ??
         nextStatus;
       showToast(
-        `Đã cập nhật trạng thái phản ánh #${row.id} thành "${label}".`,
+        `Đã chuyển phản ánh sang trạng thái “${label}”.`,
         "success",
       );
     } catch (failure) {
@@ -135,7 +135,7 @@ function FeedbackList({ highlightedId }: { highlightedId: string | null }) {
         setPage(Math.max(1, data.page - (data.items.length === 1 ? 1 : 0)));
       }
       setRevision((value) => value + 1);
-      showToast(`Đã xóa phản ánh #${deletedId}.`, "success");
+      showToast("Đã xóa phản ánh.", "success");
     } catch (failure) {
       showToast(
         failure instanceof Error ? failure.message : "Chưa xóa được phản ánh.",
@@ -241,8 +241,7 @@ function FeedbackList({ highlightedId }: { highlightedId: string | null }) {
       {confirmDelete && (
         <div className={forms.card} role="alert">
           <p>
-            Xác nhận xóa phản ánh <strong>#{confirmDelete.id}</strong> — &ldquo;
-            {confirmDelete.title}&rdquo;?
+            Xác nhận xóa phản ánh &ldquo;{confirmDelete.title}&rdquo;?
           </p>
           <div className={forms.actions}>
             <button
@@ -288,7 +287,6 @@ function FeedbackList({ highlightedId }: { highlightedId: string | null }) {
               >
                 <div className={styles.feedbackCardTop}>
                   <div className={styles.feedbackCardHeading}>
-                    <span className={styles.feedbackId}>#{row.id}</span>
                     <h2>{row.title}</h2>
                   </div>
 
@@ -347,12 +345,12 @@ function FeedbackList({ highlightedId }: { highlightedId: string | null }) {
                         key={src}
                         type="button"
                         className={styles.feedbackThumbBtn}
-                        aria-label={`Xem ảnh ${index + 1} của phản ánh #${row.id}`}
+                        aria-label={`Xem ảnh ${index + 1} của phản ánh “${row.title}”`}
                         onClick={() => setPreviewSrc(src)}
                       >
                         <Image
                           src={src}
-                          alt={`Ảnh ${index + 1} phản ánh #${row.id}`}
+                          alt=""
                           width={140}
                           height={100}
                           unoptimized

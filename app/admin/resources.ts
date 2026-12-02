@@ -193,6 +193,7 @@ export const postResources = {
   },
   comments: {
     title: "Bình luận bài viết",
+    allowCreate: false,
     columns: [
       ["fullName", "Họ và tên"],
       ["phone", "Số điện thoại"],
