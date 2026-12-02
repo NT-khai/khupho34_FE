@@ -1,4 +1,4 @@
-.shell { display: flex; min-height: 100vh; background: var(--paper); color: var(--ink); }
+.shell { display: flex; min-height: 100vh; color: var(--ink); }
 .sidebar { display: flex; flex: 0 0 15rem; flex-direction: column; gap: 1.3rem; background: light-dark(#461321, #260d17); color: #fff5f3; padding: 1.4rem .9rem; border-right: 1px solid light-dark(transparent, var(--line)); }
 .sidebarHeader { display: flex; align-items: center; justify-content: space-between; }
 .brand { font-size: 1.25rem; font-weight: 750; padding-inline: .6rem; }
