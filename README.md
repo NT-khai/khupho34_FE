@@ -62,7 +62,26 @@ To learn more about Next.js, take a look at the following resources:
 
 You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
 
-## Deploy on Vercel
+## Deployment
+
+### GitHub Actions
+
+The [frontend workflow](.github/workflows/ci-cd.yml) installs dependencies
+with Node.js 24 and runs ESLint and a production build on pull requests
+and pushes targeting `main`.
+
+To enable production deployment, set the repository Actions variable
+`DEPLOY_ENABLED` to `true`. In the GitHub environment named `production`,
+set the secret `DEPLOY_HOOK_URL` to the hosting service's HTTPS deploy hook
+for this repository's `main` branch. After CI passes on `main`, the workflow
+sends a POST request to that hook. Check the host's deployment logs for
+the final result.
+
+Set `API_ORIGIN` on the frontend hosting service before its production build
+and at runtime. If the hosting service already deploys automatically on each
+push, disable that trigger to deploy only after GitHub Actions passes.
+
+### Vercel
 
 The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
 
