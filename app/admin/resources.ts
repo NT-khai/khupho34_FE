@@ -130,11 +130,9 @@ export const resources = {
     },
     columns: [
       ["imageUrl", "Ảnh"],
-      ["linkUrl", "Liên kết"],
       ["status", "Trạng thái"],
     ],
     fields: [
-      { name: "linkUrl", label: "Liên kết đích", nullable: true, max: 500 },
       {
         name: "status",
         label: "Trạng thái",

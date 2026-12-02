@@ -1140,9 +1140,6 @@ section[id] {
   flex: 0 0 100%;
   min-width: 100%;
 }
-.banner-link {
-  display: block;
-}
 .banner-image {
   width: 100%;
   height: auto;

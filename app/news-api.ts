@@ -9,8 +9,6 @@ export type NewsCategory = {
 export type PublicBanner = {
   id: string;
   imageUrl: string;
-  linkUrl: string | null;
-  sortOrder: number;
 };
 
 export type PublicResolution = {
