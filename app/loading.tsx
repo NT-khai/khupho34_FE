@@ -1,7 +1,8 @@
 export default function Loading() {
   return (
-    <p className="container loading" role="status">
-      Đang tải nội dung…
-    </p>
+    <div className="page-loading" role="status">
+      <span className="page-loading-spinner" aria-hidden="true" />
+      <p>Đang tải trang…</p>
+    </div>
   );
 }
