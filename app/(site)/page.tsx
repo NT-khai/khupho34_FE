@@ -4,40 +4,9 @@ import { Suspense } from "react";
 import BannerCarousel from "@/app/components/banner-carousel";
 import LatestNewsView from "@/app/components/latest-news-view";
 import { NewsMessage } from "@/app/components/news-list";
-import OrganizationLinks from "@/app/components/organization-links";
 import Icon from "@/app/components/ui-icon";
+import { WinterDecoration } from "@/app/components/seasonal-effects";
 import { getLatestNews, getPublicBanners } from "@/app/news-api";
-
-const sections = [
-  {
-    href: "#thong-bao",
-    icon: "bell",
-    tone: "red",
-    title: "Bài đăng mới nhất",
-    text: "Cập nhật tin tức và lịch hoạt động của khu phố.",
-  },
-  {
-    href: "/nghi-quyet",
-    icon: "file",
-    tone: "gold",
-    title: "Nghị quyết",
-    text: "Xem trực tiếp các nghị quyết và văn bản của khu phố.",
-  },
-  {
-    href: "#thu-tuc",
-    icon: "people",
-    tone: "green",
-    title: "Thủ tục & Đoàn thể",
-    text: "Tìm hiểu thủ tục hành chính và hoạt động cộng đồng.",
-  },
-  {
-    href: "/phan-anh",
-    icon: "chat",
-    tone: "blue",
-    title: "Phản ánh",
-    text: "Gửi phản ánh kèm vị trí và hình ảnh trực tiếp.",
-  },
-] as const;
 
 const procedures = [
   {
@@ -71,6 +40,7 @@ export default function Home() {
   return (
     <>
       <section className="hero" aria-labelledby="hero-title">
+        <WinterDecoration />
         <div className="container hero-inner">
           <div className="hero-copy">
             <p className="hero-kicker">Cổng thông tin khu phố</p>
