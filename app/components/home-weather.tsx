@@ -5,13 +5,6 @@ import { describeWeather, type CurrentWeather } from "../weather";
 import Icon from "./ui-icon";
 import styles from "./home-weather.module.css";
 
-const timeFormat = new Intl.DateTimeFormat("vi-VN", {
-  hour: "2-digit",
-  minute: "2-digit",
-  hourCycle: "h23",
-  timeZone: "Asia/Ho_Chi_Minh",
-});
-
 export default function HomeWeather() {
   const [weather, setWeather] = useState<CurrentWeather | null>();
 
