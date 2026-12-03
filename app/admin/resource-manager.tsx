@@ -8,6 +8,7 @@ import { jsonHeaders } from "@/app/session-api";
 import { adminRequest } from "./admin-request";
 import AdminDialog from "./admin-dialog";
 import AdminPagination from "./admin-pagination";
+import BannerSectionSwitch from "./banner-section-switch";
 import DeleteConfirmation from "./delete-confirmation";
 import PopupNotificationEditor from "./popup-notification-editor";
 import { popupEditorBody } from "./popup-notification-schedule";
@@ -367,6 +368,14 @@ export default function ResourceManager({
         </header>
       ) : (
         <h1>{resource.title}</h1>
+      )}
+      {banners && (
+        <BannerSectionSwitch
+          revision={revision}
+          disabled={busy || !!confirm}
+          onBusyChange={setBusy}
+          onRefresh={() => setRevision((value) => value + 1)}
+        />
       )}
       {!popups && resource.allowCreate !== false && (
         <button
