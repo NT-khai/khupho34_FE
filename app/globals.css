@@ -89,9 +89,6 @@ body::before {
 :root:has([data-site-mourning]) dialog:modal {
   filter: grayscale(0.9);
 }
-:root:has([data-site-mourning]) body::before {
-  animation: none;
-}
 main {
   flex: 1;
 }
