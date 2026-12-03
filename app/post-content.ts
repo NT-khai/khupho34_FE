@@ -171,10 +171,13 @@ export function postContentFromHtml(value: string): string {
   return htmlText(html).trim() ? htmlPrefix + html : "";
 }
 
-export function postExcerpt(content: string, maxLength: number): string {
+export function postContentText(content: string): string {
   const html = formattedPostHtml(content);
-  const text = html === null ? content : htmlText(html);
-  const clean = text.trim().replace(/\s+/g, " ");
+  return html === null ? content : htmlText(html);
+}
+
+export function postExcerpt(content: string, maxLength: number): string {
+  const clean = postContentText(content).trim().replace(/\s+/g, " ");
   if (clean.length <= maxLength) return clean;
   return clean.slice(0, maxLength).trimEnd() + "…";
 }

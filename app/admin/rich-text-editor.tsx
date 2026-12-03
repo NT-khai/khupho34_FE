@@ -1,13 +1,13 @@
 "use client";
 
-import SunEditor, { type SunEditorProps } from "@suneditor/suneditor-react";
-import { useState } from "react";
+import SunEditor, { type SunEditorOptions } from "@suneditor/suneditor-react";
+import { useId, useState } from "react";
 import { postContentFromHtml, postEditorHtml } from "@/app/post-content";
 import "suneditor/css/editor";
 import "suneditor/css/contents";
-import styles from "./posts.module.css";
+import styles from "./rich-text-editor.module.css";
 
-const options: SunEditorProps["options"] = (se) => ({
+const editorOptions = (se: typeof import("suneditor")): SunEditorOptions => ({
   plugins: [
     se.plugins.blockStyle,
     se.plugins.fontSize,
@@ -23,7 +23,7 @@ const options: SunEditorProps["options"] = (se) => ({
     ["fontColor", "backgroundColor", "removeFormat"],
     ["align", "list"],
   ],
-  pluginOptions: { blockStyle: { items: ["p", "h2", "h3"] } },
+  blockStyle: { items: ["p", "h2", "h3"] },
   lang: {
     ...se.langs.en,
     code: "vi",
@@ -49,36 +49,47 @@ const options: SunEditorProps["options"] = (se) => ({
     underline: "Gạch chân",
     undo: "Hoàn tác",
   },
-  editableFrameAttributes: {
-    "aria-labelledby": "post-body-label",
-    "aria-multiline": "true",
-    "aria-required": "true",
-    role: "textbox",
-    spellcheck: "true",
-  },
-  minHeight: "16rem",
-  placeholder: "Nhập nội dung bài viết",
   statusbar: false,
 });
 
-export default function PostRichTextEditor({
+export default function RichTextEditor({
+  label,
+  placeholder,
+  required = false,
+  minHeight = "16rem",
   initialContent,
   disabled,
   onChange,
 }: {
+  label: string;
+  placeholder: string;
+  required?: boolean;
+  minHeight?: string;
   initialContent: string;
   disabled: boolean;
   onChange: (content: string) => void;
 }) {
+  const labelId = useId();
   const [html, setHtml] = useState(() => postEditorHtml(initialContent));
 
   return (
     <div className={styles.richTextField}>
-      <span id="post-body-label">Nội dung bài viết</span>
+      <span id={labelId}>{label}</span>
       <SunEditor
         className={styles.richTextEditor}
         disabled={disabled}
-        options={options}
+        options={(se) => ({
+          ...editorOptions(se),
+          editableFrameAttributes: {
+            "aria-labelledby": labelId,
+            "aria-multiline": "true",
+            "aria-required": String(required),
+            role: "textbox",
+            spellcheck: "true",
+          },
+          minHeight,
+          placeholder,
+        })}
         value={html}
         onChange={(value) => {
           setHtml(value);

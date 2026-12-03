@@ -151,23 +151,6 @@
 .articlePreview :global(.news-breadcrumb) {
   flex-wrap: wrap;
 }
-.richTextField {
-  display: grid;
-  gap: 0.35rem;
-  min-width: 0;
-}
-.richTextField > span {
-  font-weight: 650;
-}
-.richTextEditor {
-  min-width: 0;
-}
-.richTextEditor :global(.sun-editor-editable) {
-  --se-content-font-family: "Times New Roman", Times, Georgia, serif;
-  --se-edit-font-size: 1.125rem;
-  --se-edit-line-height: 1.75;
-  white-space: pre-wrap;
-}
 .panel {
   display: grid;
   gap: 1rem;

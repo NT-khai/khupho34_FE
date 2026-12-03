@@ -15,7 +15,7 @@ import {
   type Category,
   type Post,
 } from "./post-media";
-import PostRichTextEditor from "./post-rich-text-editor";
+import RichTextEditor from "../rich-text-editor";
 import styles from "./posts.module.css";
 
 const maxUploadBytes = 2 * 1024 * 1024;
@@ -246,7 +246,10 @@ export default function PostEditor({
               <p className={forms.muted}>Tạo danh mục trước khi đăng bài.</p>
             )}
             <input type="hidden" name="content" value={content} />
-            <PostRichTextEditor
+            <RichTextEditor
+              label="Nội dung bài viết"
+              placeholder="Nhập nội dung bài viết"
+              required
               initialContent={post?.content ?? ""}
               disabled={busy}
               onChange={setContent}

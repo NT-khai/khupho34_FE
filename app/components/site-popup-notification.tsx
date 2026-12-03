@@ -1,10 +1,9 @@
 "use client";
 
-import Image from "next/image";
 import { useEffect, useId, useState } from "react";
 import { newsImageSrc } from "../news-api";
-import forms from "./forms.module.css";
-import styles from "./site-popup-notification.module.css";
+import PopupNotificationCard from "./popup-notification-card";
+import styles from "./popup-notification.module.css";
 
 type Popup = {
   id: string;
@@ -86,27 +85,14 @@ export default function SitePopupNotification() {
         setPopup(null);
       }}
     >
-      <div className={styles.content}>
-        <h2 id={titleId}>{popup.title}</h2>
-        {image && (
-          <Image
-            className={styles.image}
-            src={image}
-            width={760}
-            height={480}
-            alt={popup.title}
-            unoptimized
-          />
-        )}
-        {popup.content && <p id={contentId}>{popup.content}</p>}
-        <button
-          className={forms.primary}
-          type="button"
-          onClick={() => setPopup(null)}
-        >
-          Đóng
-        </button>
-      </div>
+      <PopupNotificationCard
+        image={image}
+        title={popup.title}
+        titleId={titleId}
+        content={popup.content}
+        contentId={contentId}
+        onDismiss={() => setPopup(null)}
+      />
     </dialog>
   );
 }
