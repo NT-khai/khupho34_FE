@@ -20,7 +20,7 @@ export default function Footer() {
               <p>Phường Thủ Đức</p>
             </div>
           </div>
-          <Link className="footer-contact" href="/phan-anh">
+          <Link className="footer-contact" href="/lien-he">
             <Icon name="pin" /> Thông tin liên hệ
           </Link>
         </div>

@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useRef, useState } from "react";
 import type { LatestPost, NewsCategory } from "../news-api";
+import NewsImage from "./news-image";
 import PublicNotifications from "./public-notifications";
 import ThemeToggle from "./theme-toggle";
 import Icon from "./ui-icon";
@@ -93,7 +94,7 @@ export default function Menu({
             Tin tức <Icon name="chevron" />
           </summary>
           <ul className="news-menu-list">
-            {categories?.map(({ slug, name }) => (
+            {categories?.map(({ slug, name, logoUrl }) => (
               <li key={slug}>
                 <Link
                   href={`/tin-tuc/${encodeURIComponent(slug)}`}
@@ -104,7 +105,8 @@ export default function Menu({
                   }
                   onNavigate={closeNavigation}
                 >
-                  {name}
+                  <NewsImage source={logoUrl} size={24} fallback="/logo.webp" />
+                  <span>{name}</span>
                 </Link>
               </li>
             ))}

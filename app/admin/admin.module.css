@@ -22,6 +22,54 @@
 .shortcuts a:hover { background: var(--hover); }
 .section { display: grid; gap: 1rem; }
 .section h1 { margin: 0; }
+.bannerVisibility {
+  display: grid;
+  gap: .6rem;
+  padding: .8rem 1rem;
+  border: 1px solid var(--line);
+  border-radius: .65rem;
+  background: var(--surface);
+}
+.bannerVisibilityLabel {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: .75rem;
+  min-height: 44px;
+  font-weight: 650;
+}
+.bannerVisibilityLabel input {
+  appearance: none;
+  display: flex;
+  align-items: center;
+  flex: none;
+  width: 3rem;
+  height: 1.75rem;
+  margin: 0;
+  padding: .2rem;
+  border: 1px solid var(--muted);
+  border-radius: 999px;
+  background: var(--paper);
+  color: var(--muted);
+  cursor: pointer;
+}
+.bannerVisibilityLabel input::before {
+  content: "";
+  width: 1.15rem;
+  height: 1.15rem;
+  border-radius: 50%;
+  background: currentColor;
+}
+.bannerVisibilityLabel input:checked {
+  justify-content: flex-end;
+  border-color: var(--deep-red);
+  background: var(--deep-red);
+  color: white;
+}
+.bannerVisibilityLabel input:disabled {
+  opacity: .55;
+  cursor: default;
+}
 .tableWrap { overflow-x: auto; border: 1px solid var(--line); border-radius: .65rem; background: var(--surface); }
 .table { width: 100%; border-collapse: collapse; text-align: left; }
 .table :is(th, td) { padding: .7rem .8rem; border-bottom: 1px solid var(--line); vertical-align: top; }

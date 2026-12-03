@@ -1,0 +1,139 @@
+dialog.dialog {
+  width: min(calc(100% - 2rem), 36rem);
+  max-height: calc(100dvh - 2rem);
+  padding: 0;
+  overflow: visible;
+  border: 0;
+  border-radius: 1.2rem;
+  background: transparent;
+  color: var(--ink);
+  box-shadow: 0 1.4rem 4.5rem #14091060;
+}
+
+dialog.dialog::backdrop {
+  background: light-dark(#26121f70, #120a14a0);
+  backdrop-filter: blur(9px);
+}
+
+.card {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  max-height: var(--popup-card-max-height, calc(100dvh - 2rem));
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 1.2rem;
+  background: var(--surface);
+  color: var(--ink);
+  overflow-wrap: anywhere;
+}
+
+.header {
+  --close-size: 2.75rem;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: start;
+  gap: 0.75rem;
+  padding: clamp(1rem, 3vw, 1.5rem);
+  background: linear-gradient(
+    115deg,
+    light-dark(#fff0db, #402936),
+    light-dark(#fce5e8, #342231)
+  );
+}
+
+.header:has(.close) {
+  grid-template-columns: var(--close-size) minmax(0, 1fr) var(--close-size);
+}
+
+.header:has(.close) h2 {
+  grid-column: 2;
+}
+
+.header h2 {
+  align-self: center;
+  min-width: 0;
+  color: var(--brand-ink);
+  font-size: clamp(1.25rem, 3.5vw, 1.65rem);
+  line-height: 1.25;
+  text-align: center;
+}
+
+.close {
+  display: grid;
+  place-items: center;
+  width: var(--close-size);
+  height: var(--close-size);
+  margin: 0;
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  background: var(--surface);
+  color: var(--brand-ink);
+  cursor: pointer;
+}
+
+.close:hover {
+  border-color: var(--red);
+  background: var(--hover);
+}
+
+.close svg {
+  width: 1.2rem;
+  height: 1.2rem;
+}
+
+.body {
+  display: grid;
+  gap: 0.9rem;
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: clamp(1rem, 3vw, 1.5rem);
+}
+
+.message {
+  white-space: pre-wrap;
+}
+
+.image {
+  width: 100%;
+  height: auto;
+  max-height: var(--popup-image-max-height, 55dvh);
+  object-fit: contain;
+  border-radius: 0.75rem;
+  background: var(--paper);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .dialog[open] {
+    animation: popup-enter 270ms cubic-bezier(0.2, 0.75, 0.3, 1) both;
+  }
+
+  .dialog[open]::backdrop {
+    animation: backdrop-enter 240ms ease-out both;
+  }
+
+  .close {
+    transition: background-color 160ms ease, border-color 160ms ease, scale 160ms ease;
+  }
+
+  .close:hover {
+    scale: 1.07;
+  }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  dialog.dialog::backdrop {
+    backdrop-filter: none;
+  }
+}
+
+@keyframes popup-enter {
+  from {
+    opacity: 0;
+    transform: translateY(0.8rem) scale(0.96);
+  }
+}
+
+@keyframes backdrop-enter {
+  from { opacity: 0; }
+}

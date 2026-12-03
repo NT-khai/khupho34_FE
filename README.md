@@ -2,7 +2,9 @@ This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-
 
 ## Getting Started
 
-First, run the development server:
+Copy `.env.example` to `.env` and set `API_ORIGIN` to the backend's HTTP(S)
+origin. Use the same local frontend origin in the backend's `FRONTEND_ORIGINS`.
+Then run the development server:
 
 ```bash
 npm run dev
@@ -42,16 +44,14 @@ ready, the browser downloads the MP3 or ZIP and offers a link to download it
 again.
 
 Next.js forwards login, refresh, and speech requests to the API on the same
-browser origin. Set API_ORIGIN before starting or building the frontend if
-the API runs somewhere other than http://127.0.0.1:3001. Deploy the frontend
-over HTTPS when the API runs in production to use its Secure cookies.
+browser origin. Deploy the frontend over HTTPS when the API runs in production
+to use its Secure cookies.
 
 ## Public news
 
-The server reads category names and published articles from the KhuPho API
-using API_ORIGIN. The default API origin is http://127.0.0.1:3001.
-No API connection is required during the frontend build. At runtime a
-category without a logo uses /logo.webp.
+Next.js uses the required `API_ORIGIN` for proxy routes and server-side data
+requests. The frontend build validates this value without connecting to
+the API. At runtime a category without a logo uses /logo.webp.
 
 ## Learn More
 
@@ -77,8 +77,10 @@ for this repository's `main` branch. After CI passes on `main`, the workflow
 sends a POST request to that hook. Check the host's deployment logs for
 the final result.
 
+Set the GitHub repository variable `API_ORIGIN` for the verification build.
 Set `API_ORIGIN` on the frontend hosting service before its production build
-and at runtime. If the hosting service already deploys automatically on each
+and at runtime. Set the actual frontend site's origin in `FRONTEND_ORIGINS`
+on the backend. If the hosting service already deploys automatically on each
 push, disable that trigger to deploy only after GitHub Actions passes.
 
 ### Vercel

@@ -3,26 +3,15 @@
 import Image from "next/image";
 import { useEffect, useState } from "react";
 import Icon from "@/app/components/ui-icon";
-import { newsImageSrc } from "@/app/news-api";
 
 export default function PostGallery({
   title,
-  thumbnailUrl,
-  imageUrls,
+  imageSources,
 }: {
   title: string;
-  thumbnailUrl: string | null;
-  imageUrls: string[];
+  imageSources: (string | null)[];
 }) {
-  const seen = new Set<string>();
-  const images: string[] = [];
-  for (const raw of [thumbnailUrl, ...imageUrls]) {
-    const src = newsImageSrc(raw);
-    if (src && !seen.has(src)) {
-      seen.add(src);
-      images.push(src);
-    }
-  }
+  const images = [...new Set(imageSources.filter((src) => src !== null))];
 
   const [popupIndex, setPopupIndex] = useState<number | null>(null);
 
@@ -79,7 +68,7 @@ export default function PostGallery({
         </button>
       </div>
 
-      {popupIndex !== null && (
+      {popupIndex !== null && images[popupIndex] && (
         <div
           className="modal-backdrop gallery-backdrop"
           role="dialog"

@@ -1,12 +1,12 @@
 "use client";
 
 import Image from "next/image";
-import { useEffect, useId, useState } from "react";
+import { useEffect, useState } from "react";
 import forms from "@/app/components/forms.module.css";
 import Icon from "@/app/components/ui-icon";
-import AdminDialog from "./admin-dialog";
+import { postExcerpt } from "@/app/post-content";
+import PopupNotificationPreview from "./popup-notification-preview";
 import { popupCalendarDate } from "./popup-notification-schedule";
-import PopupPreviewCard from "./popup-preview-card";
 import { previewUrl } from "./posts/post-media";
 import type { Row } from "./resource-manager";
 import styles from "./popup-notifications.module.css";
@@ -42,7 +42,6 @@ export default function PopupNotificationsWorkspace({
 }) {
   const [preview, setPreview] = useState<Row>();
   const [now, setNow] = useState(Date.now);
-  const previewTitle = useId();
 
   useEffect(() => {
     const timer = window.setInterval(() => setNow(Date.now()), 30_000);
@@ -82,7 +81,9 @@ export default function PopupNotificationsWorkspace({
                     {state.label}
                   </span>
                 </div>
-                {row.content && <p className={styles.excerpt}>{row.content}</p>}
+                {typeof row.content === "string" && row.content && (
+                  <p className={styles.excerpt}>{postExcerpt(row.content, 200)}</p>
+                )}
                 <dl className={styles.schedule}>
                   <div>
                     <dt>Bắt đầu</dt>
@@ -128,22 +129,12 @@ export default function PopupNotificationsWorkspace({
         })}
       </ul>
       {preview && (
-        <AdminDialog
-          labelledBy={previewTitle}
-          className={styles.previewDialog}
-          busy={false}
+        <PopupNotificationPreview
+          image={previewImage}
+          title={String(preview.title ?? "")}
+          content={typeof preview.content === "string" ? preview.content : null}
           onDismiss={() => setPreview(undefined)}
-        >
-          <PopupPreviewCard
-            image={previewImage}
-            title={String(preview.title ?? "")}
-            content={
-              typeof preview.content === "string" ? preview.content : null
-            }
-            titleId={previewTitle}
-            onDismiss={() => setPreview(undefined)}
-          />
-        </AdminDialog>
+        />
       )}
     </>
   );

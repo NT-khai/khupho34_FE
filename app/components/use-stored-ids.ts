@@ -35,8 +35,9 @@ export function writeStoredIds(key: string, ids: Iterable<string>) {
     localStorage.setItem(key, raw);
     snapshotCache.set(key, { raw, list });
     window.dispatchEvent(new Event("khupho-store:" + key));
+    return true;
   } catch {
-    // Ignore storage errors when private browsing disables localStorage.
+    return false;
   }
 }
 
