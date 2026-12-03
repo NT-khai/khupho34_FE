@@ -911,6 +911,65 @@ section[id] {
   padding-block: 2rem;
 }
 
+.page-navigation-progress {
+  position: fixed;
+  z-index: 130;
+  inset: 0 0 auto;
+  height: 3px;
+  overflow: hidden;
+  visibility: hidden;
+  background: var(--hover);
+  pointer-events: none;
+}
+
+:root[data-page-navigating] .page-navigation-progress {
+  visibility: visible;
+}
+
+.page-navigation-progress span {
+  display: block;
+  width: 28%;
+  height: 100%;
+  background: linear-gradient(90deg, var(--red), var(--gold));
+}
+
+.page-loading {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.65rem;
+  min-height: clamp(8rem, 25vh, 15rem);
+  padding: 1.5rem 1rem;
+  color: var(--muted);
+}
+
+.page-loading-spinner {
+  width: 1.15rem;
+  height: 1.15rem;
+  border: 2px solid var(--line);
+  border-top-color: var(--red);
+  border-radius: 50%;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  :root[data-page-navigating] .page-navigation-progress span {
+    animation: page-navigation-sweep 1.2s ease-in-out infinite;
+  }
+
+  .page-loading-spinner {
+    animation: page-loading-spin 0.8s linear infinite;
+  }
+}
+
+@keyframes page-navigation-sweep {
+  from { transform: translateX(-105%); }
+  to { transform: translateX(360%); }
+}
+
+@keyframes page-loading-spin {
+  to { transform: rotate(1turn); }
+}
+
 @media (max-width: 58rem) {
   .container {
     width: min(100% - 3rem, 1120px);
