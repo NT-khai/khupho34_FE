@@ -2,6 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { Suspense } from "react";
 import BannerCarousel from "@/app/components/banner-carousel";
+import HomeWeather from "@/app/components/home-weather";
 import LatestNewsView from "@/app/components/latest-news-view";
 import { NewsMessage } from "@/app/components/news-list";
 import Icon from "@/app/components/ui-icon";
@@ -50,6 +51,7 @@ export default function Home() {
               Theo dõi thông báo, tìm hiểu thủ tục hành chính và kết nối với
               cộng đồng khu phố.
             </p>
+            <HomeWeather />
             <div className="hero-actions">
               <a className="button button-primary" href="#thong-bao">
                 <Icon name="bell" /> Xem bài đăng mới
