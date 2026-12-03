@@ -1,4 +1,5 @@
 import { cache } from "react";
+import { getApiOrigin } from "../api-origin";
 
 export type NewsCategory = {
   slug: string;
@@ -67,13 +68,9 @@ export type NewsPost = NewsPostSummary & {
   comments: PublicComment[];
 };
 
-const apiOrigin = (process.env.API_ORIGIN || "http://127.0.0.1:3001").replace(
-  /\/$/,
-  "",
-);
-
 // undefined means the API is unavailable. null means it returned a 404.
 async function getPublic<T>(path: string): Promise<T | null | undefined> {
+  const apiOrigin = getApiOrigin();
   try {
     const response = await fetch(apiOrigin + path, {
       cache: "no-store",

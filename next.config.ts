@@ -1,6 +1,7 @@
 import type { NextConfig } from "next";
+import { getApiOrigin } from "./api-origin";
 
-const apiOrigin = (process.env.API_ORIGIN || "http://127.0.0.1:3001").replace(/\/$/, "");
+const apiOrigin = getApiOrigin();
 
 const nextConfig: NextConfig = {
   /* config options here */
