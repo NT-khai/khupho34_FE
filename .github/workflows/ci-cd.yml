@@ -17,6 +17,7 @@ jobs:
     timeout-minutes: 15
     env:
       NEXT_TELEMETRY_DISABLED: '1'
+      API_ORIGIN: ${{ vars.API_ORIGIN }}
     steps:
       - uses: actions/checkout@v7
         with:
