@@ -2,13 +2,15 @@
 
 import { useState, type FormEvent } from "react";
 import forms from "@/app/components/forms.module.css";
+import PopupNotificationCard from "@/app/components/popup-notification-card";
 import Icon from "@/app/components/ui-icon";
+import PopupNotificationPreview from "./popup-notification-preview";
 import { popupCalendarDate } from "./popup-notification-schedule";
-import PopupPreviewCard from "./popup-preview-card";
 import { previewUrl } from "./posts/post-media";
 import ResourceAsset from "./resource-asset";
 import type { Row } from "./resource-manager";
 import { resources } from "./resources";
+import RichTextEditor from "./rich-text-editor";
 import styles from "./popup-notifications.module.css";
 
 export default function PopupNotificationEditor({
@@ -26,6 +28,7 @@ export default function PopupNotificationEditor({
 }) {
   const [title, setTitle] = useState(String(row?.title ?? ""));
   const [content, setContent] = useState(String(row?.content ?? ""));
+  const [previewOpen, setPreviewOpen] = useState(false);
   const [image, setImage] = useState<string | null>(
     typeof row?.imageUrl === "string" ? row.imageUrl : null,
   );
@@ -35,6 +38,9 @@ export default function PopupNotificationEditor({
       : popupCalendarDate(new Date().toISOString()),
   );
   const titleText = row ? "Chỉnh sửa popup" : "Tạo popup";
+  const previewTitle = title.trim() || "Tiêu đề popup";
+  const previewImage = previewUrl(image);
+  const previewContent = content.trim();
 
   return (
     <form className={styles.editor} onSubmit={onSave}>
@@ -68,16 +74,15 @@ export default function PopupNotificationEditor({
                 required
               />
             </label>
-            <label className={forms.field}>
-              Nội dung hiển thị
-              <textarea
-                name="content"
-                rows={3}
-                value={content}
-                onChange={(event) => setContent(event.target.value)}
-                maxLength={2000}
-              />
-            </label>
+            <input type="hidden" name="content" value={content} />
+            <RichTextEditor
+              label="Nội dung hiển thị"
+              placeholder="Nhập nội dung thông báo"
+              minHeight="10rem"
+              initialContent={String(row?.content ?? "")}
+              disabled={busy}
+              onChange={setContent}
+            />
             <ResourceAsset
               asset={resources["popup-notifications"].asset}
               value={typeof row?.imageUrl === "string" ? row.imageUrl : null}
@@ -128,12 +133,23 @@ export default function PopupNotificationEditor({
           )}
         </fieldset>
         <aside className={styles.editorPreview} aria-label="Xem trước popup">
-          <h3>Xem trước</h3>
+          <div className={styles.previewHeading}>
+            <h3>Xem trước</h3>
+            <button
+              type="button"
+              className={forms.secondary}
+              aria-haspopup="dialog"
+              disabled={busy}
+              onClick={() => setPreviewOpen(true)}
+            >
+              Xem kích thước thật
+            </button>
+          </div>
           <div className={styles.previewStage}>
-            <PopupPreviewCard
-              image={previewUrl(image)}
-              title={title.trim() || "Tiêu đề popup"}
-              content={content.trim()}
+            <PopupNotificationCard
+              image={previewImage}
+              title={previewTitle}
+              content={previewContent}
             />
           </div>
         </aside>
@@ -151,6 +167,14 @@ export default function PopupNotificationEditor({
           {busy ? "Đang lưu…" : row ? "Lưu thay đổi" : "Tạo popup"}
         </button>
       </footer>
+      {previewOpen && (
+        <PopupNotificationPreview
+          image={previewImage}
+          title={previewTitle}
+          content={previewContent}
+          onDismiss={() => setPreviewOpen(false)}
+        />
+      )}
     </form>
   );
 }

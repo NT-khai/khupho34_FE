@@ -331,7 +331,17 @@
   background: var(--paper);
 }
 
+.previewHeading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
 .previewStage {
+  --popup-card-max-height: 24rem;
+  --popup-image-max-height: 16rem;
   display: grid;
   place-items: center;
   min-height: 14rem;
@@ -343,12 +353,6 @@
 
 .previewStage > div {
   width: min(100%, 19rem);
-  max-height: 24rem;
-  overflow: auto;
-}
-
-.previewStage img {
-  max-height: 16rem;
 }
 
 .editorFooter {
@@ -371,91 +375,4 @@
   .previewStage {
     min-height: 10rem;
   }
-}
-
-.previewDialog {
-  --dialog-width: 26rem;
-}
-.previewDialog::backdrop {
-  background: #151018aa;
-}
-
-.preview {
-  position: relative;
-  overflow: hidden;
-  border: 1px solid #e4a05a70;
-  border-radius: 1.15rem;
-  background: linear-gradient(145deg, #a63f27, #64182e 85%);
-  color: #fff6eb;
-  text-align: center;
-}
-
-.previewClose {
-  position: absolute;
-  z-index: 1;
-  inset: 0.65rem 0.65rem auto auto;
-  display: grid;
-  place-items: center;
-  width: 2.75rem;
-  height: 2.75rem;
-  border: 1px solid #ffffff70;
-  border-radius: 50%;
-  background: #25141ac9;
-  color: #fff;
-  cursor: pointer;
-}
-
-.previewClose svg {
-  width: 1.2rem;
-  height: 1.2rem;
-}
-.previewClose:hover {
-  background: #25141a;
-}
-
-.previewImage {
-  display: block;
-  width: 100%;
-  height: auto;
-  max-height: 55dvh;
-  object-fit: contain;
-  background: #381c28;
-}
-
-.previewBody {
-  display: grid;
-  justify-items: center;
-  gap: 0.65rem;
-  padding: 1rem 1.25rem 1.25rem;
-  overflow-wrap: anywhere;
-}
-
-.previewBody[data-closable="true"] {
-  padding-top: 3.35rem;
-}
-.previewImage + .previewBody {
-  padding-top: 1rem;
-}
-.previewBody h2 {
-  font-size: clamp(1.2rem, 4vw, 1.65rem);
-  line-height: 1.25;
-}
-.previewBody p {
-  font-size: 0.92rem;
-  white-space: pre-wrap;
-}
-
-.previewDone {
-  min-height: 2.75rem;
-  padding: 0.45rem 1.65rem;
-  border: 0;
-  border-radius: 999px;
-  background: #fff2dd;
-  color: #64182e;
-  font-weight: 700;
-  cursor: pointer;
-}
-
-.previewDone:hover {
-  background: #ffdfac;
 }

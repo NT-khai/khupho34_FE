@@ -2,9 +2,9 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { NewsMessage } from "@/app/components/news-list";
-import { getNewsPost, newsCategoryHref } from "@/app/news-api";
+import PostArticle from "@/app/components/post-article";
+import { getNewsPost, newsCategoryHref, newsImageSrc } from "@/app/news-api";
 import PostFooter from "./post-footer";
-import PostGallery from "./post-gallery";
 
 type NewsPostPageProps = PageProps<"/tin-tuc/[slug]/[id]">;
 
@@ -34,23 +34,18 @@ export default async function NewsPostPage({ params }: NewsPostPageProps) {
         <span aria-hidden="true">/</span>
         <Link href={newsCategoryHref(post.category.slug)}>{post.category.name}</Link>
       </nav>
-      <article className="panel news-article">
-        <header>
-          <h1>{post.title}</h1>
-        </header>
-        <PostGallery
-          title={post.title}
-          thumbnailUrl={post.thumbnailUrl}
-          imageUrls={post.imageUrls}
-        />
-        <div className="news-content">{post.content}</div>
+      <PostArticle
+        title={post.title}
+        content={post.content}
+        imageSources={[post.thumbnailUrl, ...post.imageUrls].map((url) => newsImageSrc(url))}
+      >
         <PostFooter
           postId={post.id}
           createdAt={post.publishedAt || post.createdAt}
           initialLikesCount={post.likesCount}
           initialComments={post.comments}
         />
-      </article>
+      </PostArticle>
     </div>
   );
 }
