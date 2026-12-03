@@ -1,4 +1,6 @@
 import type { Metadata } from "next";
+import { Suspense } from "react";
+import PageNavigationProgress from "./components/page-navigation-progress";
 import ToastViewport from "./components/toast";
 import "./globals.css";
 
@@ -23,6 +25,9 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         />
       </head>
       <body>
+        <Suspense fallback={null}>
+          <PageNavigationProgress />
+        </Suspense>
         {children}
         <ToastViewport />
       </body>

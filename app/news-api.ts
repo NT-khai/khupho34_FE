@@ -12,6 +12,11 @@ export type PublicBanner = {
   imageUrl: string;
 };
 
+export type SiteAppearance = {
+  effect: "off" | "spring" | "autumn" | "winter";
+  mourning: boolean;
+};
+
 export type PublicResolution = {
   id: string;
   title: string;
@@ -145,6 +150,9 @@ export function normalizeCategoryNews(
 
 export const getPublicBanners = cache(async () =>
   getPublic<PublicBanner[]>("/public/news/banners"),
+);
+export const getSiteAppearance = cache(async () =>
+  getPublic<SiteAppearance>("/public/appearance"),
 );
 export const getNewsCategories = cache(async () =>
   getPublic<NewsCategory[]>("/public/news/categories"),

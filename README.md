@@ -53,6 +53,20 @@ Next.js uses the required `API_ORIGIN` for proxy routes and server-side data
 requests. The frontend build validates this value without connecting to
 the API. At runtime a category without a logo uses /logo.webp.
 
+## Seasonal appearance
+
+In **Admin → Giao diện**, choose which seasonal effect to show or turn effects
+off. The national mourning switch desaturates the public site and pauses the
+selected effect until the switch is turned off. Saved settings apply to
+visitors on their next page load.
+
+## Homepage weather
+
+The homepage shows Open-Meteo's current conditions for a fixed point in
+Thủ Đức. Next.js requests the data from its server and revalidates it every
+ten minutes. Browser location permission is unnecessary. The Open-Meteo
+public endpoint is intended for [non-commercial use](https://open-meteo.com/en/terms).
+
 ## Learn More
 
 To learn more about Next.js, take a look at the following resources:
