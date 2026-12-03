@@ -2,6 +2,7 @@
 
 import Image from "next/image";
 import { useEffect, useRef, useState, type FormEvent } from "react";
+import PostArticle from "@/app/components/post-article";
 import Icon from "@/app/components/ui-icon";
 import forms from "@/app/components/forms.module.css";
 import { showToast } from "@/app/components/toast";
@@ -14,6 +15,7 @@ import {
   type Category,
   type Post,
 } from "./post-media";
+import PostRichTextEditor from "./post-rich-text-editor";
 import styles from "./posts.module.css";
 
 const maxUploadBytes = 2 * 1024 * 1024;
@@ -34,6 +36,9 @@ export default function PostEditor({
   saved: (post: Post) => void;
   cancel: () => void;
 }) {
+  const [title, setTitle] = useState(post?.title ?? "");
+  const [content, setContent] = useState(post?.content ?? "");
+  const [categoryId, setCategoryId] = useState(post?.categoryId ?? "");
   const [media, setMedia] = useState(() => startingImages(post));
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
@@ -42,6 +47,12 @@ export default function PostEditor({
   const input = useRef<HTMLInputElement>(null);
   const blobUrls = useRef(new Set<string>());
   const nextKey = useRef(0);
+  const categoryName = categories.find((category) => category.id === categoryId)?.name;
+  const cover = media.images.find((image) => image.key === media.cover);
+  const imageSources = [
+    previewUrl(cover?.url ?? null),
+    ...media.images.filter((image) => image.inGallery).map((image) => previewUrl(image.url)),
+  ];
 
   useEffect(() => {
     const urls = blobUrls.current;
@@ -115,6 +126,11 @@ export default function PostEditor({
 
   async function save(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (busy) return;
+    if (!content.trim()) {
+      setError("Vui lòng nhập nội dung bài viết.");
+      return;
+    }
     const data = postEditorForm(
       new FormData(event.currentTarget),
       post,
@@ -176,162 +192,181 @@ export default function PostEditor({
           {error}
         </p>
       )}
-      <fieldset className={styles.editorGrid} disabled={busy}>
-        <section className={styles.panel} aria-labelledby="post-content">
-          <h2 id="post-content">Nội dung</h2>
-          <label className={forms.field}>
-            Tiêu đề
-            <input
-              name="title"
-              defaultValue={post?.title}
-              maxLength={255}
-              required
-            />
-          </label>
-          <div className={forms.grid}>
+      <div className={styles.editorGrid}>
+        <fieldset className={styles.editorFields} disabled={busy}>
+          <section className={styles.panel} aria-labelledby="post-content">
+            <h2 id="post-content">Nội dung</h2>
             <label className={forms.field}>
-              Danh mục
-              <select
-                name="categoryId"
-                defaultValue={post?.categoryId ?? ""}
+              Tiêu đề
+              <input
+                name="title"
+                value={title}
+                onChange={(event) => setTitle(event.currentTarget.value)}
+                maxLength={255}
                 required
-              >
-                <option value="">Chọn danh mục</option>
-                {categories.map((category) => (
-                  <option key={category.id} value={category.id}>
-                    {category.name}
-                  </option>
-                ))}
-              </select>
+              />
             </label>
-            <label className={forms.field}>
-              Tác giả
-              {post ? (
-                <select name="authorId" defaultValue={post.authorId ?? ""}>
-                  <option value="">Không gán tác giả</option>
-                  {authors.map((author) => (
-                    <option key={author.id} value={author.id}>
-                      {author.fullName}
+            <div className={forms.grid}>
+              <label className={forms.field}>
+                Danh mục
+                <select
+                  name="categoryId"
+                  value={categoryId}
+                  onChange={(event) => setCategoryId(event.currentTarget.value)}
+                  required
+                >
+                  <option value="">Chọn danh mục</option>
+                  {categories.map((category) => (
+                    <option key={category.id} value={category.id}>
+                      {category.name}
                     </option>
                   ))}
                 </select>
-              ) : (
-                <input
-                  value={currentAuthor ?? "Tài khoản đang đăng nhập"}
-                  readOnly
-                />
-              )}
-            </label>
-          </div>
-          {!categories.length && (
-            <p className={forms.muted}>Tạo danh mục trước khi đăng bài.</p>
-          )}
-          <label className={forms.field}>
-            Nội dung bài viết
-            <textarea
-              name="content"
-              rows={12}
-              defaultValue={post?.content}
-              required
+              </label>
+              <label className={forms.field}>
+                Tác giả
+                {post ? (
+                  <select name="authorId" defaultValue={post.authorId ?? ""}>
+                    <option value="">Không gán tác giả</option>
+                    {authors.map((author) => (
+                      <option key={author.id} value={author.id}>
+                        {author.fullName}
+                      </option>
+                    ))}
+                  </select>
+                ) : (
+                  <input
+                    value={currentAuthor ?? "Tài khoản đang đăng nhập"}
+                    readOnly
+                  />
+                )}
+              </label>
+            </div>
+            {!categories.length && (
+              <p className={forms.muted}>Tạo danh mục trước khi đăng bài.</p>
+            )}
+            <input type="hidden" name="content" value={content} />
+            <PostRichTextEditor
+              initialContent={post?.content ?? ""}
+              disabled={busy}
+              onChange={setContent}
             />
-          </label>
-        </section>
-        <section className={styles.panel} aria-labelledby="post-images">
-          <div className={styles.mediaHeading}>
-            <h2 id="post-images">Hình ảnh</h2>
-            {media.images.length > 0 && <span>{media.images.length} ảnh</span>}
-          </div>
-          <input
-            ref={input}
-            type="file"
-            aria-label="Tệp ảnh bài viết"
-            accept="image/*"
-            multiple
-            hidden
-            onChange={(event) => {
-              addFiles(event.currentTarget.files);
-              event.currentTarget.value = "";
-            }}
-          />
-          <button
-            className={styles.dropzone}
-            type="button"
-            data-dragging={dragging}
-            onClick={() => input.current?.click()}
-            onDragOver={(event) => {
-              event.preventDefault();
-              setDragging(true);
-            }}
-            onDragLeave={() => setDragging(false)}
-            onDrop={(event) => {
-              event.preventDefault();
-              setDragging(false);
-              addFiles(event.dataTransfer.files);
-            }}
-          >
-            <span className={styles.dropIcon}>
-              <Icon name="plus" />
-            </span>
-            <strong>Chọn ảnh từ máy</strong>
-            <span>Hoặc kéo ảnh vào đây · Tối đa 2 MiB mỗi ảnh</span>
-          </button>
-          {fileMessage && (
-            <p className={forms.error} role="alert">
-              {fileMessage}
-            </p>
-          )}
-          {media.images.length > 0 && (
-            <ul className={styles.mediaGrid}>
-              {media.images.map((image) => {
-                const source = previewUrl(image.url);
-                const isCover = image.key === media.cover;
-                return (
-                  <li
-                    key={image.key}
-                    className={styles.mediaCard}
-                    data-cover={isCover}
-                  >
-                    <div className={styles.mediaPreview}>
-                      {source ? (
-                        <Image
-                          src={source}
-                          alt={image.label}
-                          fill
-                          sizes="200px"
-                          unoptimized
-                        />
-                      ) : (
-                        <Icon name="file" />
-                      )}
-                      {isCover && <span className={styles.cover}>Ảnh bìa</span>}
-                    </div>
-                    <div className={styles.mediaCaption}>
-                      <span title={image.label}>{image.label}</span>
-                      <div className={styles.mediaActions}>
-                        {!isCover && (
+          </section>
+          <section className={styles.panel} aria-labelledby="post-images">
+            <div className={styles.mediaHeading}>
+              <h2 id="post-images">Hình ảnh</h2>
+              {media.images.length > 0 && <span>{media.images.length} ảnh</span>}
+            </div>
+            <input
+              ref={input}
+              type="file"
+              aria-label="Tệp ảnh bài viết"
+              accept="image/*"
+              multiple
+              hidden
+              onChange={(event) => {
+                addFiles(event.currentTarget.files);
+                event.currentTarget.value = "";
+              }}
+            />
+            <button
+              className={styles.dropzone}
+              type="button"
+              data-dragging={dragging}
+              onClick={() => input.current?.click()}
+              onDragOver={(event) => {
+                event.preventDefault();
+                setDragging(true);
+              }}
+              onDragLeave={() => setDragging(false)}
+              onDrop={(event) => {
+                event.preventDefault();
+                setDragging(false);
+                addFiles(event.dataTransfer.files);
+              }}
+            >
+              <span className={styles.dropIcon}>
+                <Icon name="plus" />
+              </span>
+              <strong>Chọn ảnh từ máy</strong>
+              <span>Hoặc kéo ảnh vào đây · Tối đa 2 MiB mỗi ảnh</span>
+            </button>
+            {fileMessage && (
+              <p className={forms.error} role="alert">
+                {fileMessage}
+              </p>
+            )}
+            {media.images.length > 0 && (
+              <ul className={styles.mediaGrid}>
+                {media.images.map((image) => {
+                  const source = previewUrl(image.url);
+                  const isCover = image.key === media.cover;
+                  return (
+                    <li
+                      key={image.key}
+                      className={styles.mediaCard}
+                      data-cover={isCover}
+                    >
+                      <div className={styles.mediaPreview}>
+                        {source ? (
+                          <Image
+                            src={source}
+                            alt={image.label}
+                            fill
+                            sizes="200px"
+                            unoptimized
+                          />
+                        ) : (
+                          <Icon name="file" />
+                        )}
+                        {isCover && <span className={styles.cover}>Ảnh bìa</span>}
+                      </div>
+                      <div className={styles.mediaCaption}>
+                        <span title={image.label}>{image.label}</span>
+                        <div className={styles.mediaActions}>
+                          {!isCover && (
+                            <button
+                              type="button"
+                              onClick={() => chooseCover(image.key)}
+                            >
+                              Đặt làm ảnh bìa
+                            </button>
+                          )}
                           <button
                             type="button"
-                            onClick={() => chooseCover(image.key)}
+                            aria-label={"Bỏ " + image.label}
+                            onClick={() => removeImage(image.key)}
                           >
-                            Đặt làm ảnh bìa
+                            Bỏ ảnh
                           </button>
-                        )}
-                        <button
-                          type="button"
-                          aria-label={"Bỏ " + image.label}
-                          onClick={() => removeImage(image.key)}
-                        >
-                          Bỏ ảnh
-                        </button>
+                        </div>
                       </div>
-                    </div>
-                  </li>
-                );
-              })}
-            </ul>
-          )}
+                    </li>
+                  );
+                })}
+              </ul>
+            )}
+          </section>
+        </fieldset>
+        <section className={styles.articlePreview} aria-labelledby="post-preview">
+          <h2 id="post-preview">Xem trước bài viết</h2>
+          <div className="news-breadcrumb">
+            <span>Trang chủ</span>
+            {categoryName && (
+              <>
+                <span aria-hidden="true">/</span>
+                <span>{categoryName}</span>
+              </>
+            )}
+          </div>
+          <PostArticle
+            title={title.trim() || "Tiêu đề bài viết"}
+            content={content || "Nội dung bài viết sẽ hiển thị tại đây."}
+            imageSources={imageSources}
+            heading="h3"
+          />
         </section>
-      </fieldset>
+      </div>
     </form>
   );
 }

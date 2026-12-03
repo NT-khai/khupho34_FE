@@ -4,6 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { newsImageSrc, newsPostHref, type LatestPost } from "../news-api";
+import { postExcerpt } from "../post-content";
 import Icon from "./ui-icon";
 import { useStoredIds, writeStoredIds } from "./use-stored-ids";
 
@@ -14,12 +15,6 @@ const dateFormat = new Intl.DateTimeFormat("vi-VN", {
   timeStyle: "short",
   timeZone: "Asia/Ho_Chi_Minh",
 });
-
-function excerpt(content: string, maxLength = 110): string {
-  const clean = content.trim().replace(/\s+/g, " ");
-  if (clean.length <= maxLength) return clean;
-  return clean.slice(0, maxLength).trimEnd() + "…";
-}
 
 export default function PublicNotifications({
   initialPosts,
@@ -159,7 +154,7 @@ export default function PublicNotifications({
                       )}
                       <div className="notification-popover-body">
                         <strong>{post.title}</strong>
-                        <p>{excerpt(post.content)}</p>
+                        <p>{postExcerpt(post.content, 110)}</p>
                         <small>
                           {post.category.name} ·{" "}
                           <time dateTime={post.createdAt || post.publishedAt}>

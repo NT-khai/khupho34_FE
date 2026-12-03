@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { newsPostHref, type NewsPostSummary } from "../news-api";
+import { postExcerpt } from "../post-content";
 import NewsImage from "./news-image";
 import Icon from "./ui-icon";
 
@@ -18,12 +19,6 @@ export function NewsMessage({ children }: { children: string }) {
   return <p className="panel notice-panel">{children}</p>;
 }
 
-function summarize(text?: string) {
-  if (!text) return "";
-  const clean = text.trim().replace(/\s+/g, " ");
-  return clean.length > 120 ? clean.slice(0, 120).trimEnd() + "…" : clean;
-}
-
 export default function NewsList({
   posts,
 }: {
@@ -40,7 +35,7 @@ export default function NewsList({
   return (
     <ul className="news-list">
       {posts.map((post) => {
-        const summary = summarize(post.content);
+        const summary = postExcerpt(post.content ?? "", 120);
         return (
           <li key={post.id}>
             <Link
