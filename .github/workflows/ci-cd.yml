@@ -2,10 +2,15 @@ name: Frontend CI/CD
 
 on:
   pull_request:
-    branches: [main]
+    branches: [main, develop]
   push:
-    branches: [main]
+    branches: [main, develop]
   workflow_dispatch:
+    inputs:
+      deploy:
+        description: Deploy to production after CI passes (main only)
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -17,7 +22,7 @@ jobs:
     timeout-minutes: 15
     env:
       NEXT_TELEMETRY_DISABLED: '1'
-      API_ORIGIN: ${{ vars.API_ORIGIN }}
+      API_ORIGIN: ${{ vars.API_ORIGIN || 'http://127.0.0.1:3001' }}
     steps:
       - uses: actions/checkout@v7
         with:
@@ -26,19 +31,24 @@ jobs:
         with:
           node-version: 24
           cache: npm
-      - run: npm ci
-      - run: npm run lint
-      - run: npm run build
+      - name: Install dependencies from lockfile
+        run: npm ci
+      - name: Run ESLint
+        run: npm run lint
+      - name: Build Next.js
+        run: npm run build
 
   deploy:
     name: Request production deployment
     needs: verify
-    if: ${{ github.ref == 'refs/heads/main' && github.event_name != 'pull_request' && vars.DEPLOY_ENABLED == 'true' }}
+    if: >-
+      ${{ github.ref == 'refs/heads/main' && vars.DEPLOY_ENABLED == 'true' &&
+          (github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && inputs.deploy)) }}
     runs-on: ubuntu-latest
     timeout-minutes: 5
     environment: production
     concurrency:
-      group: production
+      group: frontend-production
       cancel-in-progress: false
     steps:
       - name: Call production deploy hook
@@ -58,7 +68,7 @@ jobs:
             exit 1
           fi
 
-          if ! status=$(curl --silent --fail --max-time 30 --proto '=https' \
+          if ! status=$(curl --disable --silent --connect-timeout 10 --max-time 30 --proto '=https' \
               --request POST --output /dev/null --write-out '%{http_code}' -- "$DEPLOY_HOOK_URL"); then
             echo "::error::The production deploy hook request failed."
             exit 1

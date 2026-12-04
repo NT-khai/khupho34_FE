@@ -82,18 +82,20 @@ You can check out [the Next.js GitHub repository](https://github.com/vercel/next
 
 The [frontend workflow](.github/workflows/ci-cd.yml) installs dependencies
 with Node.js 24 and runs ESLint and a production build on pull requests
-and pushes targeting `main`.
+and pushes targeting `main` or `develop`. It can also run manually. The
+verification build uses the optional repository Actions variable `API_ORIGIN`,
+defaulting to `http://127.0.0.1:3001`.
 
 To enable production deployment, set the repository Actions variable
 `DEPLOY_ENABLED` to `true`. In the GitHub environment named `production`,
 set the secret `DEPLOY_HOOK_URL` to the hosting service's HTTPS deploy hook
-for this repository's `main` branch. After CI passes on `main`, the workflow
-sends a POST request to that hook. Check the host's deployment logs for
-the final result.
+for this repository's `main` branch. After CI passes on a push to `main`, the
+workflow sends a POST request to that hook. To deploy from a manual run, select
+`main` and check the `deploy` input. Check the host's deployment logs for the
+final result.
 
-Set the GitHub repository variable `API_ORIGIN` for the verification build.
-Set `API_ORIGIN` on the frontend hosting service before its production build
-and at runtime. Set the actual frontend site's origin in `FRONTEND_ORIGINS`
+Set the real `API_ORIGIN` on the frontend hosting service before its production
+build and at runtime. Set the actual frontend site's origin in `FRONTEND_ORIGINS`
 on the backend. If the hosting service already deploys automatically on each
 push, disable that trigger to deploy only after GitHub Actions passes.
 
