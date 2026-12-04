@@ -95,9 +95,12 @@ workflow sends a POST request to that hook. To deploy from a manual run, select
 final result.
 
 Set the real `API_ORIGIN` on the frontend hosting service before its production
-build and at runtime. Set the actual frontend site's origin in `FRONTEND_ORIGINS`
-on the backend. If the hosting service already deploys automatically on each
-push, disable that trigger to deploy only after GitHub Actions passes.
+build and at runtime. For the Vibe Host deployment, set
+`API_ORIGIN=https://khupho34-be.n1.tinhgon.xyz` on the frontend and
+`FRONTEND_ORIGINS=https://khupho-fe.n1.tinhgon.xyz` on the backend. Rebuild
+the frontend after changing `API_ORIGIN` so Next.js regenerates the proxy routes.
+If GitHub Actions should control deployment, disable automatic deployment on
+each push in the hosting service.
 
 ### Vercel
 
