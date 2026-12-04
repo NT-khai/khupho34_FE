@@ -1,6 +1,7 @@
 export const adminNavigation = [
   { path: "/admin", label: "Tổng quan", icon: "barChart" },
   { path: "/admin/posts", label: "Bài viết", icon: "file" },
+  { path: "/admin/work-schedules", label: "Lịch công tác", icon: "clock" },
   { path: "/admin/categories", label: "Danh mục", icon: "plus" },
   { path: "/admin/feedbacks", label: "Phản ánh", icon: "chat" },
   { path: "/admin/resolutions", label: "Nghị quyết", icon: "file" },

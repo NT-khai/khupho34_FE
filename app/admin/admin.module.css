@@ -1,14 +1,57 @@
 .shell { display: flex; min-height: 100vh; color: var(--ink); }
-.sidebar { display: flex; flex: 0 0 15rem; flex-direction: column; gap: 1.3rem; background: light-dark(#461321, #260d17); color: #fff5f3; padding: 1.4rem .9rem; border-right: 1px solid light-dark(transparent, var(--line)); }
+.sidebarRail { display: flex; flex: 0 0 15rem; }
+.sidebar { display: flex; width: 100%; flex-direction: column; gap: 1.3rem; background: light-dark(#461321, #260d17); color: #fff5f3; padding: 1.4rem .9rem; border-right: 1px solid light-dark(transparent, var(--line)); }
 .sidebarHeader { display: flex; align-items: center; justify-content: space-between; }
 .brand { font-size: 1.25rem; font-weight: 750; padding-inline: .6rem; }
+.brandIcon { display: none; }
 .sidebar :focus-visible { outline-color: var(--gold); }
 .menuToggle { display: none; color: inherit; background: transparent; border: 1px solid #ffffff70; border-radius: .45rem; padding: .4rem; cursor: pointer; }
 .navigation { display: grid; gap: .25rem; }
 .navigation a, .siteLink { display: flex; align-items: center; gap: .6rem; padding: .6rem .7rem; border-radius: .4rem; min-height: 44px; }
 .navigation a:hover, .navigation a[aria-current="page"], .siteLink:hover { background: #ffffff1f; }
-.navigation svg { width: 20px; height: 20px; }
+.navigation svg, .siteLink svg, .brandIcon svg { width: 20px; height: 20px; flex: none; }
 .siteLink { color: #f7d3d8; }
+
+@media (width > 48rem) and (hover: hover) and (pointer: fine) {
+  .sidebarRail {
+    --sidebar-expanded: 15rem;
+    --sidebar-collapsed: 4.25rem;
+    position: relative;
+    flex-basis: var(--sidebar-collapsed);
+    min-width: 0;
+    z-index: 3;
+  }
+
+  .sidebar {
+    flex: none;
+    width: var(--sidebar-collapsed);
+    padding-inline: .6rem;
+    overflow: clip;
+  }
+
+  .sidebar:is(:hover, :has(:focus-visible)) {
+    width: var(--sidebar-expanded);
+    box-shadow: .45rem 0 1.2rem #160a1833;
+  }
+
+  .sidebar :is(.brand, .navigation a, .siteLink) {
+    display: flex;
+    align-items: center;
+    width: 100%;
+    min-height: 44px;
+    gap: .75rem;
+    padding-inline: .88rem;
+  }
+
+  .brandIcon { display: flex; flex: none; }
+  .navLabel { opacity: 0; white-space: nowrap; }
+  .sidebar:is(:hover, :has(:focus-visible)) .navLabel { opacity: 1; }
+}
+
+@media (width > 48rem) and (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .sidebar { transition: width .18s ease, box-shadow .18s ease; }
+  .navLabel { transition: opacity .12s ease; }
+}
 .workspace { flex: 1; min-width: 0; }
 .topbar { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; padding: .65rem clamp(1rem, 4vw, 2.25rem); gap: .75rem 1rem; border-bottom: 1px solid var(--line); background: var(--surface); }
 .topbarLeft, .topbarRight { display: flex; align-items: center; gap: .75rem; }
@@ -446,7 +489,8 @@
 }
 @media (max-width: 48rem) {
   .shell { flex-direction: column; }
-  .sidebar { flex-basis: auto; padding: .7rem 1rem; gap: .5rem; border-right: 0; }
+  .sidebarRail { flex-basis: auto; }
+  .sidebar { padding: .7rem 1rem; gap: .5rem; border-right: 0; }
   .menuToggle { display: grid; }
   .navigation { display: none; }
   .navigation[data-open="true"] { display: grid; }
