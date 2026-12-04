@@ -79,49 +79,55 @@ export default function AdminShell({ children }: { children: ReactNode }) {
 
   return (
     <div className={styles.shell}>
-      <aside className={styles.sidebar}>
-        <div className={styles.sidebarHeader}>
-          <Link href="/admin" className={styles.brand}>
-            Khu phố 34
-          </Link>
-          <button
-            className={styles.menuToggle}
-            type="button"
-            aria-controls="admin-nav"
-            aria-expanded={menuOpen}
-            aria-label={menuOpen ? "Đóng menu" : "Mở menu"}
-            onClick={() => setMenuOpen(!menuOpen)}
-          >
-            <Icon name={menuOpen ? "close" : "menu"} />
-          </button>
-        </div>
-        <nav
-          id="admin-nav"
-          className={styles.navigation}
-          data-open={menuOpen}
-          aria-label="Điều hướng quản trị"
-        >
-          {adminNavigation.map(({ path, label, icon }) => (
-            <Link
-              key={path}
-              href={path}
-              onNavigate={() => setMenuOpen(false)}
-              aria-current={
-                pathname === path ||
-                (path !== "/admin" && pathname.startsWith(path + "/"))
-                  ? "page"
-                  : undefined
-              }
-            >
-              <Icon name={icon} />
-              {label}
+      <div className={styles.sidebarRail}>
+        <aside className={styles.sidebar}>
+          <div className={styles.sidebarHeader}>
+            <Link href="/admin" className={styles.brand}>
+              <span aria-hidden="true" className={styles.brandIcon}>
+                <Icon name="home" />
+              </span>
+              <span className={styles.navLabel}>Khu phố 34</span>
             </Link>
-          ))}
-        </nav>
-        <Link className={styles.siteLink} href="/">
-          ← Xem website
-        </Link>
-      </aside>
+            <button
+              className={styles.menuToggle}
+              type="button"
+              aria-controls="admin-nav"
+              aria-expanded={menuOpen}
+              aria-label={menuOpen ? "Đóng menu" : "Mở menu"}
+              onClick={() => setMenuOpen(!menuOpen)}
+            >
+              <Icon name={menuOpen ? "close" : "menu"} />
+            </button>
+          </div>
+          <nav
+            id="admin-nav"
+            className={styles.navigation}
+            data-open={menuOpen}
+            aria-label="Điều hướng quản trị"
+          >
+            {adminNavigation.map(({ path, label, icon }) => (
+              <Link
+                key={path}
+                href={path}
+                onNavigate={() => setMenuOpen(false)}
+                aria-current={
+                  pathname === path ||
+                  (path !== "/admin" && pathname.startsWith(path + "/"))
+                    ? "page"
+                    : undefined
+                }
+              >
+                <Icon name={icon} />
+                <span className={styles.navLabel}>{label}</span>
+              </Link>
+            ))}
+          </nav>
+          <Link className={styles.siteLink} href="/">
+            <Icon name="arrowLeft" />
+            <span className={styles.navLabel}>Xem website</span>
+          </Link>
+        </aside>
+      </div>
       <div className={styles.workspace}>
         <header className={styles.topbar}>
           <div className={styles.topbarLeft}>
