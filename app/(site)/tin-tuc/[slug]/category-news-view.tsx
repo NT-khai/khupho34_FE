@@ -3,14 +3,15 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
+import { loadPublicNewsPage, newsFeedUrl, usePublicNewsRefresh } from "@/app/components/public-news-cache";
 import Icon from "@/app/components/ui-icon";
 import {
   newsImageSrc,
   newsPostHref,
   normalizeCategoryNews,
   type CategoryNews,
-  type NewsPostSummary,
 } from "@/app/news-api";
+import type { PublicContentSnapshot } from "@/app/public-content-cache";
 
 const dateTimeFormat = new Intl.DateTimeFormat("vi-VN", {
   dateStyle: "medium",
@@ -20,22 +21,27 @@ const dateTimeFormat = new Intl.DateTimeFormat("vi-VN", {
 
 export default function CategoryNewsView({
   slug,
-  initialData,
+  initial,
 }: {
   slug: string;
-  initialData: CategoryNews;
+  initial: PublicContentSnapshot<CategoryNews>;
 }) {
   const [query, setQuery] = useState("");
   const [activeQuery, setActiveQuery] = useState("");
-  const [posts, setPosts] = useState<NewsPostSummary[]>(initialData.posts);
-  const [page, setPage] = useState(initialData.page);
-  const [total, setTotal] = useState(initialData.total);
-  const [totalPages, setTotalPages] = useState(initialData.totalPages);
+  const [data, setData] = useState(initial.data);
   const [status, setStatus] = useState<
     "idle" | "waiting" | "searching" | "error"
   >("idle");
   const hasSearched = useRef(false);
   const pageAbort = useRef<AbortController | null>(null);
+  const { posts, page, total, totalPages } = data;
+  const categoryUrl = `/api/public/news/categories/${encodeURIComponent(slug)}`;
+
+  usePublicNewsRefresh(
+    !query.trim() && !activeQuery && status === "idle" ? newsFeedUrl(page, slug) : null,
+    page === 1 ? initial : undefined,
+    setData,
+  );
 
   useEffect(() => {
     const trimmed = query.trim();
@@ -50,30 +56,20 @@ export default function CategoryNewsView({
       if (trimmed) params.set("q", trimmed);
       params.set("page", "1");
 
-      fetch(
-        `/api/public/news/categories/${encodeURIComponent(slug)}?${params.toString()}`,
-        {
-          cache: "no-store",
-          signal: controller.signal,
-        },
-      )
-        .then((res) => {
-          if (!res.ok) throw new Error("Search failed");
-          return res.json() as Promise<CategoryNews>;
-        })
+      const url = `${categoryUrl}?${params.toString()}`;
+      const request = trimmed
+        ? fetchSearchResults(url, controller.signal)
+        : loadPublicNewsPage<CategoryNews>(newsFeedUrl(1, slug));
+      request
         .then((raw) => {
+          if (controller.signal.aborted) return;
           const data = normalizeCategoryNews(raw, 1);
           setActiveQuery(trimmed);
-          setPosts(data.posts);
-          setPage(data.page);
-          setTotal(data.total);
-          setTotalPages(data.totalPages);
+          setData(data);
           setStatus("idle");
         })
-        .catch((error: unknown) => {
-          if (error instanceof DOMException && error.name === "AbortError")
-            return;
-          setStatus("error");
+        .catch(() => {
+          if (!controller.signal.aborted) setStatus("error");
         });
     }, 2000);
 
@@ -81,7 +77,7 @@ export default function CategoryNewsView({
       clearTimeout(timer);
       controller.abort();
     };
-  }, [query, slug]);
+  }, [query, categoryUrl, slug]);
 
   useEffect(() => () => pageAbort.current?.abort(), []);
 
@@ -100,10 +96,7 @@ export default function CategoryNewsView({
     setQuery("");
     setActiveQuery("");
     hasSearched.current = false;
-    setPosts(initialData.posts);
-    setPage(initialData.page);
-    setTotal(initialData.total);
-    setTotalPages(initialData.totalPages);
+    setData(initial.data);
     setStatus("idle");
   }
 
@@ -118,32 +111,22 @@ export default function CategoryNewsView({
     if (activeQuery) params.set("q", activeQuery);
     params.set("page", String(nextPage));
 
-    fetch(
-      `/api/public/news/categories/${encodeURIComponent(slug)}?${params.toString()}`,
-      {
-        cache: "no-store",
-        signal: controller.signal,
-      },
-    )
-      .then((res) => {
-        if (!res.ok) throw new Error("Page load failed");
-        return res.json() as Promise<CategoryNews>;
-      })
+    const url = `${categoryUrl}?${params.toString()}`;
+    const request = activeQuery
+      ? fetchSearchResults(url, controller.signal)
+      : loadPublicNewsPage<CategoryNews>(newsFeedUrl(nextPage, slug));
+    request
       .then((raw) => {
+        if (controller.signal.aborted) return;
         const data = normalizeCategoryNews(raw, nextPage);
-        setPosts(data.posts);
-        setPage(data.page);
-        setTotal(data.total);
-        setTotalPages(data.totalPages);
+        setData(data);
         setStatus("idle");
         document
           .getElementById("latest-news")
           ?.scrollIntoView({ behavior: "smooth", block: "start" });
       })
-      .catch((error: unknown) => {
-        if (error instanceof DOMException && error.name === "AbortError")
-          return;
-        setStatus("error");
+      .catch(() => {
+        if (!controller.signal.aborted) setStatus("error");
       });
   }
 
@@ -289,4 +272,10 @@ export default function CategoryNewsView({
       )}
     </div>
   );
+}
+
+async function fetchSearchResults(url: string, signal: AbortSignal): Promise<CategoryNews> {
+  const response = await fetch(url, { cache: "no-store", signal });
+  if (!response.ok) throw new Error("Search failed");
+  return response.json() as Promise<CategoryNews>;
 }

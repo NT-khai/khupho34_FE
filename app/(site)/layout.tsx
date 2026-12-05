@@ -4,7 +4,7 @@ import Footer from "../components/footer";
 import VisitorPresence from "../components/visitor-presence";
 import SitePopupNotification from "../components/site-popup-notification";
 import SeasonalEffects from "../components/seasonal-effects";
-import { getSiteAppearance } from "../news-api";
+import { getSiteAppearance } from "../public-content-server";
 
 async function PublicAppearance() {
   const appearance = await getSiteAppearance();

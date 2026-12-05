@@ -1,6 +1,3 @@
-import { cache } from "react";
-import { getApiOrigin } from "../api-origin";
-
 export type NewsCategory = {
   slug: string;
   name: string;
@@ -73,22 +70,6 @@ export type NewsPost = NewsPostSummary & {
   comments: PublicComment[];
 };
 
-// undefined means the API is unavailable. null means it returned a 404.
-async function getPublic<T>(path: string): Promise<T | null | undefined> {
-  const apiOrigin = getApiOrigin();
-  try {
-    const response = await fetch(apiOrigin + path, {
-      cache: "no-store",
-      signal: AbortSignal.timeout(8000),
-    });
-    if (response.status === 404) return null;
-    if (!response.ok) return undefined;
-    return (await response.json()) as T;
-  } catch {
-    return undefined;
-  }
-}
-
 export function normalizeLatestPostsPage(
   raw: LatestPostsPage | LatestPost[],
   requestedPage = 1,
@@ -147,41 +128,6 @@ export function normalizeCategoryNews(
     totalPages,
   };
 }
-
-export const getPublicBanners = cache(async () =>
-  getPublic<PublicBanner[]>("/public/news/banners"),
-);
-export const getSiteAppearance = cache(async () =>
-  getPublic<SiteAppearance>("/public/appearance"),
-);
-export const getNewsCategories = cache(async () =>
-  getPublic<NewsCategory[]>("/public/news/categories"),
-);
-export const getLatestNews = cache(async (page = 1) => {
-  const raw = await getPublic<LatestPostsPage | LatestPost[]>(
-    "/public/news/posts?page=" + page,
-  );
-  if (raw === null || raw === undefined) return raw;
-  return normalizeLatestPostsPage(raw, page);
-});
-export const getCategoryNews = cache(async (slug: string) => {
-  const raw = await getPublic<CategoryNews>(
-    "/public/news/categories/" + encodeURIComponent(slug),
-  );
-  if (raw === null || raw === undefined) return raw;
-  return normalizeCategoryNews(raw, 1);
-});
-export const getNewsPost = cache(async (slug: string, id: string) =>
-  getPublic<NewsPost>(
-    "/public/news/categories/" +
-      encodeURIComponent(slug) +
-      "/posts/" +
-      encodeURIComponent(id),
-  ),
-);
-export const getPublicResolutions = cache(async () =>
-  getPublic<PublicResolution[]>("/public/resolutions"),
-);
 
 export function newsPostHref(slug: string, id: string): string {
   return "/tin-tuc/" + encodeURIComponent(slug) + "/" + id;

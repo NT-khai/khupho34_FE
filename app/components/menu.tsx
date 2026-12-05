@@ -3,7 +3,8 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useRef, useState } from "react";
-import type { LatestPost, NewsCategory } from "../news-api";
+import type { LatestPostsPage, NewsCategory } from "../news-api";
+import type { PublicContentSnapshot } from "../public-content-cache";
 import NewsImage from "./news-image";
 import PublicNotifications from "./public-notifications";
 import ThemeToggle from "./theme-toggle";
@@ -21,7 +22,7 @@ export default function Menu({
   latestPosts,
 }: {
   categories: NewsCategory[] | null | undefined;
-  latestPosts?: LatestPost[] | null | undefined;
+  latestPosts?: PublicContentSnapshot<LatestPostsPage> | null;
 }) {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
@@ -120,7 +121,7 @@ export default function Menu({
       </nav>
       <ThemeToggle />
       <PublicNotifications
-        initialPosts={latestPosts}
+        initial={latestPosts}
         onNavigate={closeNavigation}
       />
     </div>

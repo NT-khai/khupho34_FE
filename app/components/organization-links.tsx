@@ -1,5 +1,6 @@
 import Link from "next/link";
-import { getNewsCategories, newsCategoryHref } from "../news-api";
+import { newsCategoryHref } from "../news-api";
+import { getNewsCategories } from "../public-content-server";
 import NewsImage from "./news-image";
 import { NewsMessage } from "./news-list";
 

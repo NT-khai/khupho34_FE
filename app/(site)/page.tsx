@@ -7,7 +7,7 @@ import LatestNewsView from "@/app/components/latest-news-view";
 import { NewsMessage } from "@/app/components/news-list";
 import Icon from "@/app/components/ui-icon";
 import { WinterDecoration } from "@/app/components/seasonal-effects";
-import { getLatestNews, getPublicBanners } from "@/app/news-api";
+import { getLatestNews, getPublicBanners } from "@/app/public-content-server";
 
 const procedures = [
   {
@@ -31,10 +31,8 @@ async function HomeBanners() {
 }
 
 async function LatestNews() {
-  const pageData = await getLatestNews(1);
-  if (!pageData)
-    return <NewsMessage>Chưa tải được bài đăng mới nhất.</NewsMessage>;
-  return <LatestNewsView initialData={pageData} />;
+  const initial = await getLatestNews(1);
+  return <LatestNewsView initial={initial} />;
 }
 
 export default function Home() {
