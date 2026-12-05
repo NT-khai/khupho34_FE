@@ -77,7 +77,6 @@ export function postEditorForm(
     categoryId: String(fields.get("categoryId") ?? ""),
     content: String(fields.get("content") ?? ""),
   };
-  if (post) payload.authorId = String(fields.get("authorId") ?? "") || null;
   const gallery = images
     .filter((image) => image.inGallery)
     .map((image) => refs.get(image.key));

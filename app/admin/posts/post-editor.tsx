@@ -226,7 +226,7 @@ export default function PostEditor({
               <label className={forms.field}>
                 Tác giả
                 {post ? (
-                  <select name="authorId" defaultValue={post.authorId ?? ""}>
+                  <select defaultValue={post.authorId ?? ""} disabled>
                     <option value="">Không gán tác giả</option>
                     {authors.map((author) => (
                       <option key={author.id} value={author.id}>
