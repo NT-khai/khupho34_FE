@@ -1,8 +1,12 @@
 "use client";
 
 import { useEffect, useEffectEvent } from "react";
+import { PAGE_TIMEOUT_MS } from "../../request-policy.mjs";
 import type { CategoryNews, LatestPostsPage } from "../news-api";
-import { PUBLIC_CONTENT_TTL, type PublicContentSnapshot } from "../public-content-cache";
+import {
+  PUBLIC_CONTENT_TTL,
+  type PublicContentSnapshot,
+} from "../public-content-cache";
 
 type NewsPage = LatestPostsPage | CategoryNews;
 
@@ -18,14 +22,28 @@ export function newsFeedUrl(page: number, category?: string) {
   return `/api/public/news-feed?${params}`;
 }
 
-function isNewsSnapshot(value: unknown): value is PublicContentSnapshot<NewsPage> {
-  if (!value || typeof value !== "object" || !("fetchedAt" in value) || !("data" in value)) {
+function isNewsSnapshot(
+  value: unknown,
+): value is PublicContentSnapshot<NewsPage> {
+  if (
+    !value ||
+    typeof value !== "object" ||
+    !("fetchedAt" in value) ||
+    !("data" in value)
+  ) {
     return false;
   }
 
   const { data, fetchedAt } = value;
-  return typeof fetchedAt === "number" && Number.isFinite(fetchedAt) && fetchedAt > 0
-    && !!data && typeof data === "object" && "posts" in data && Array.isArray(data.posts);
+  return (
+    typeof fetchedAt === "number" &&
+    Number.isFinite(fetchedAt) &&
+    fetchedAt > 0 &&
+    !!data &&
+    typeof data === "object" &&
+    "posts" in data &&
+    Array.isArray(data.posts)
+  );
 }
 
 function readStored(key: string): PublicContentSnapshot<NewsPage> | undefined {
@@ -59,7 +77,8 @@ function savePage(url: string, snapshot: PublicContentSnapshot<NewsPage>) {
       .map((key) => ({ key, fetchedAt: readStored(key)?.fetchedAt ?? 0 }))
       .sort((first, second) => second.fetchedAt - first.fetchedAt);
 
-    for (const { key } of entries.slice(maxEntries - 1)) localStorage.removeItem(key);
+    for (const { key } of entries.slice(maxEntries - 1))
+      localStorage.removeItem(key);
     localStorage.setItem(prefix + url, serialized);
   } catch {
     // The in-memory cache also works when browser storage is unavailable or full.
@@ -74,7 +93,10 @@ export function loadPublicNewsPage<T extends NewsPage>(url: string) {
 
   let pending = inFlight.get(url);
   if (!pending) {
-    pending = fetch(url, { cache: "no-store", signal: AbortSignal.timeout(8000) })
+    pending = fetch(url, {
+      cache: "no-store",
+      signal: AbortSignal.timeout(PAGE_TIMEOUT_MS),
+    })
       .then(async (response) => {
         if (response.status === 404) {
           memory.delete(url);
@@ -122,7 +144,11 @@ export function usePublicNewsRefresh<T extends NewsPage>(
       let delay = ttl;
       try {
         let current = readPage(pageUrl);
-        if (initial && isNewsSnapshot(initial) && (!current || initial.fetchedAt > current.fetchedAt)) {
+        if (
+          initial &&
+          isNewsSnapshot(initial) &&
+          (!current || initial.fetchedAt > current.fetchedAt)
+        ) {
           current = initial;
           savePage(pageUrl, initial);
         }

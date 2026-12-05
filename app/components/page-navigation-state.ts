@@ -1,3 +1,5 @@
+import { PAGE_TIMEOUT_MS } from "../../request-policy.mjs";
+
 let committedPage: string | undefined;
 let showTimer: number | undefined;
 let resetTimer: number | undefined;
@@ -32,5 +34,5 @@ export function startPageNavigation(href: string) {
   showTimer = window.setTimeout(() => {
     document.documentElement.dataset.pageNavigating = "";
   }, 100);
-  resetTimer = window.setTimeout(hideProgress, 15_000);
+  resetTimer = window.setTimeout(hideProgress, PAGE_TIMEOUT_MS);
 }
