@@ -3,7 +3,6 @@
 import Image from "next/image";
 import { useEffect, useState } from "react";
 import { newsImageSrc, type PublicBanner } from "../news-api";
-import Icon from "./ui-icon";
 
 export default function BannerCarousel({
   banners,
@@ -65,44 +64,20 @@ export default function BannerCarousel({
         </div>
 
         {count > 1 && (
-          <>
-            <button
-              type="button"
-              className="banner-control banner-prev"
-              aria-label="Banner trước"
-              onClick={() =>
-                setIndex((current) => (current - 1 + count) % count)
-              }
-            >
-              <Icon name="chevronLeft" />
-            </button>
-            <button
-              type="button"
-              className="banner-control banner-next"
-              aria-label="Banner tiếp theo"
-              onClick={() => setIndex((current) => (current + 1) % count)}
-            >
-              <Icon name="chevronRight" />
-            </button>
-            <div
-              className="banner-dots"
-              role="tablist"
-              aria-label="Chọn banner"
-            >
-              {valid.map((item, itemIndex) => (
-                <button
-                  key={item.id}
-                  type="button"
-                  role="tab"
-                  aria-selected={itemIndex === activeIndex}
-                  aria-label={`Banner ${itemIndex + 1}`}
-                  className="banner-dot"
-                  data-active={itemIndex === activeIndex}
-                  onClick={() => setIndex(itemIndex)}
-                />
-              ))}
-            </div>
-          </>
+          <div className="banner-dots" role="tablist" aria-label="Chọn banner">
+            {valid.map((item, itemIndex) => (
+              <button
+                key={item.id}
+                type="button"
+                role="tab"
+                aria-selected={itemIndex === activeIndex}
+                aria-label={`Banner ${itemIndex + 1}`}
+                className="banner-dot"
+                data-active={itemIndex === activeIndex}
+                onClick={() => setIndex(itemIndex)}
+              />
+            ))}
+          </div>
         )}
       </div>
     </section>
