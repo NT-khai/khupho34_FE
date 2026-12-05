@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { createContext, useEffect, useState, type ReactNode } from "react";
@@ -7,6 +8,7 @@ import Icon from "@/app/components/ui-icon";
 import { showToast } from "@/app/components/toast";
 import ThemeToggle from "@/app/components/theme-toggle";
 import forms from "@/app/components/forms.module.css";
+import { PAGE_TIMEOUT_MS } from "../../request-policy.mjs";
 import {
   adminLoginHref,
   logout,
@@ -14,6 +16,7 @@ import {
   withSession,
 } from "@/app/session-api";
 import { adminNavigation } from "./admin-navigation";
+import { clearAdminListCache } from "./admin-list-cache";
 import AdminNotifications from "./admin-notifications";
 import styles from "./admin.module.css";
 
@@ -23,13 +26,15 @@ export default function AdminShell({ children }: { children: ReactNode }) {
   const pathname = usePathname();
   const router = useRouter();
   const [session, setSession] = useState<Session>();
+  const [sessionAttempt, setSessionAttempt] = useState(0);
   const [error, setError] = useState("");
   const [menuOpen, setMenuOpen] = useState(false);
   const [signingOut, setSigningOut] = useState(false);
 
   useEffect(() => {
     const controller = new AbortController();
-    withSession("/auth/me", { signal: controller.signal })
+    const timeout = AbortSignal.timeout(PAGE_TIMEOUT_MS);
+    withSession("/auth/me", { signal: AbortSignal.any([controller.signal, timeout]) })
       .then(async (response) => {
         if (controller.signal.aborted) return;
         if (response.status === 401)
@@ -45,16 +50,22 @@ export default function AdminShell({ children }: { children: ReactNode }) {
       })
       .catch(() => {
         if (!controller.signal.aborted)
-          setError("Không kết nối được với máy chủ.");
+          setError(timeout.aborted
+            ? "Kiểm tra phiên đăng nhập quá 5 giây. Vui lòng thử lại."
+            : "Không kết nối được với máy chủ.");
       });
-    return () => controller.abort();
-  }, [router]);
+    return () => {
+      controller.abort();
+      clearAdminListCache();
+    };
+  }, [router, sessionAttempt]);
 
   async function signOut() {
     setSigningOut(true);
     setError("");
     try {
       if (!(await logout()).ok) throw new Error("Logout failed");
+      clearAdminListCache();
       setSession(undefined);
       router.replace("/login");
     } catch {
@@ -68,9 +79,22 @@ export default function AdminShell({ children }: { children: ReactNode }) {
     return (
       <main className="container loading">
         {error ? (
-          <p role="alert">
-            {error} <Link href="/login">Về trang đăng nhập</Link>
-          </p>
+          <div className={forms.stack}>
+            <p role="alert">{error}</p>
+            <div className={forms.actions}>
+              <button
+                type="button"
+                className={forms.secondary}
+                onClick={() => {
+                  setError("");
+                  setSessionAttempt((attempt) => attempt + 1);
+                }}
+              >
+                Thử lại
+              </button>
+              <Link href="/login">Về trang đăng nhập</Link>
+            </div>
+          </div>
         ) : (
           <p role="status">Đang kiểm tra phiên đăng nhập…</p>
         )}
@@ -82,10 +106,8 @@ export default function AdminShell({ children }: { children: ReactNode }) {
       <div className={styles.sidebarRail}>
         <aside className={styles.sidebar}>
           <div className={styles.sidebarHeader}>
-            <Link href="/admin" className={styles.brand}>
-              <span aria-hidden="true" className={styles.brandIcon}>
-                <Icon name="home" />
-              </span>
+            <Link href="/admin" className={styles.brand} aria-label="Tổng quan quản trị Khu phố 34">
+              <Image src="/logo.webp" width={24} height={24} alt="" className={styles.brandLogo} />
               <span className={styles.navLabel}>Khu phố 34</span>
             </Link>
             <button

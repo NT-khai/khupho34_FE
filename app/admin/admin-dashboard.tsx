@@ -1,10 +1,10 @@
 "use client";
 
 import Link from "next/link";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import forms from "@/app/components/forms.module.css";
 import Icon from "@/app/components/ui-icon";
-import { adminRequest } from "./admin-request";
+import { readAdminJson } from "./admin-request";
 import styles from "./dashboard.module.css";
 
 type DashboardOverview = {
@@ -302,23 +302,27 @@ export default function AdminDashboard() {
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
   const [error, setError] = useState("");
+  const activeRequest = useRef<AbortController | null>(null);
   const [feedbackTab, setFeedbackTab] = useState<"unresolved" | "resolved">(
     "unresolved",
   );
 
-  const fetchDashboard = useCallback(async (signal?: AbortSignal) => {
+  const fetchDashboard = useCallback(async (manual = false) => {
+    if (document.hidden) return;
+    if (manual) setRefreshing(true);
+    if (activeRequest.current) return;
+
+    const controller = new AbortController();
+    activeRequest.current = controller;
+
     try {
-      const response = await adminRequest("dashboard", {
-        signal,
-        cache: "no-store",
-      });
-      const payload = (await response.json()) as DashboardOverview;
-      if (!signal?.aborted) {
+      const payload = await readAdminJson<DashboardOverview>("dashboard", controller.signal);
+      if (!controller.signal.aborted) {
         setData(payload);
         setError("");
       }
     } catch (failure) {
-      if (!signal?.aborted) {
+      if (!controller.signal.aborted) {
         setError(
           failure instanceof Error
             ? failure.message
@@ -326,7 +330,8 @@ export default function AdminDashboard() {
         );
       }
     } finally {
-      if (!signal?.aborted) {
+      if (activeRequest.current === controller) activeRequest.current = null;
+      if (!controller.signal.aborted) {
         setLoading(false);
         setRefreshing(false);
       }
@@ -334,30 +339,25 @@ export default function AdminDashboard() {
   }, []);
 
   const handleManualRefresh = useCallback(() => {
-    setRefreshing(true);
-    void fetchDashboard();
+    void fetchDashboard(true);
   }, [fetchDashboard]);
 
   useEffect(() => {
-    const controller = new AbortController();
-    const initialTimer = setTimeout(() => {
-      void fetchDashboard(controller.signal);
-    }, 0);
-
-    const interval = setInterval(() => {
-      void fetchDashboard(controller.signal);
-    }, 15_000);
-
-    const onFeedbackCreated = () => {
-      void fetchDashboard(controller.signal);
-    };
-    window.addEventListener("feedback-created", onFeedbackCreated);
+    function refresh() {
+      void fetchDashboard();
+    }
+    const initialTimer = setTimeout(refresh, 0);
+    const interval = setInterval(refresh, 15_000);
+    document.addEventListener("visibilitychange", refresh);
+    window.addEventListener("feedback-created", refresh);
 
     return () => {
       clearTimeout(initialTimer);
-      controller.abort();
+      activeRequest.current?.abort();
+      activeRequest.current = null;
       clearInterval(interval);
-      window.removeEventListener("feedback-created", onFeedbackCreated);
+      document.removeEventListener("visibilitychange", refresh);
+      window.removeEventListener("feedback-created", refresh);
     };
   }, [fetchDashboard]);
 
