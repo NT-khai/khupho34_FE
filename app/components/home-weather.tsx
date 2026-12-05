@@ -43,11 +43,7 @@ export default function HomeWeather() {
 
   const description = weather ? describeWeather(weather) : null;
   return (
-    <aside
-      className={styles.card}
-      aria-label="Thời tiết Thủ Đức"
-      data-weather-effect={description?.effect ?? undefined}
-    >
+    <aside className={styles.card} aria-label="Thời tiết Thủ Đức">
       <span className={styles.icon}>
         <Icon name={description?.icon ?? "cloud"} />
       </span>
@@ -56,13 +52,9 @@ export default function HomeWeather() {
           <div className={styles.summary}>
             <strong>{Math.round(weather.temperature)}°C</strong>
             <span>{description.label}</span>
-            {description.effect === "wind" && (
-              <span>Gió {Math.round(weather.windSpeed)} km/h</span>
-            )}
+            <span>Gió {Math.round(weather.windSpeed)} km/h</span>
           </div>
-          <div className={styles.details}>
-            <span>--Thủ Đức--</span>
-          </div>
+          <div className={styles.details}>Thủ Đức</div>
         </div>
       ) : (
         <p className={styles.status} role="status">

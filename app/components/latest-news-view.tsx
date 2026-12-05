@@ -1,54 +1,52 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import {
-  normalizeLatestPostsPage,
-  type LatestPost,
-  type LatestPostsPage,
-} from "../news-api";
-import NewsList from "./news-list";
+import type { LatestPostsPage } from "../news-api";
+import type { PublicContentSnapshot } from "../public-content-cache";
+import NewsList, { NewsMessage } from "./news-list";
+import { newsFeedUrl, loadPublicNewsPage, usePublicNewsRefresh } from "./public-news-cache";
 import Icon from "./ui-icon";
 
 export default function LatestNewsView({
-  initialData,
+  initial,
 }: {
-  initialData: LatestPostsPage;
+  initial: PublicContentSnapshot<LatestPostsPage> | null | undefined;
 }) {
-  const [data, setData] = useState<LatestPostsPage>(initialData);
+  const [data, setData] = useState(initial?.data);
   const [loading, setLoading] = useState(false);
   const abortRef = useRef<AbortController | null>(null);
+  const page = data?.page ?? 1;
 
+  usePublicNewsRefresh(
+    loading ? null : newsFeedUrl(page),
+    page === 1 ? initial : undefined,
+    setData,
+  );
   useEffect(() => () => abortRef.current?.abort(), []);
 
   function goToPage(nextPage: number) {
-    if (nextPage < 1 || nextPage > data.totalPages || nextPage === data.page)
+    if (!data || nextPage < 1 || nextPage > data.totalPages || nextPage === data.page)
       return;
     abortRef.current?.abort();
     const controller = new AbortController();
     abortRef.current = controller;
     setLoading(true);
 
-    fetch(`/api/public/news/posts?page=${nextPage}`, {
-      cache: "no-store",
-      signal: controller.signal,
-    })
-      .then((res) => {
-        if (!res.ok) throw new Error("Failed");
-        return res.json() as Promise<LatestPostsPage | LatestPost[]>;
-      })
-      .then((nextRaw) => {
-        setData(normalizeLatestPostsPage(nextRaw, nextPage));
+    loadPublicNewsPage<LatestPostsPage>(newsFeedUrl(nextPage))
+      .then((nextData) => {
+        if (controller.signal.aborted) return;
+        setData(nextData);
         setLoading(false);
         document
           .getElementById("thong-bao")
           ?.scrollIntoView({ behavior: "smooth", block: "start" });
       })
-      .catch((error: unknown) => {
-        if (error instanceof DOMException && error.name === "AbortError")
-          return;
-        setLoading(false);
+      .catch(() => {
+        if (!controller.signal.aborted) setLoading(false);
       });
   }
+
+  if (!data) return <NewsMessage>Chưa tải được bài đăng mới nhất.</NewsMessage>;
 
   return (
     <div className="latest-news-wrapper">

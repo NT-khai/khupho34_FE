@@ -3,9 +3,11 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
-import { newsImageSrc, newsPostHref, type LatestPost } from "../news-api";
+import { newsImageSrc, newsPostHref, type LatestPost, type LatestPostsPage } from "../news-api";
 import { postExcerpt } from "../post-content";
+import type { PublicContentSnapshot } from "../public-content-cache";
 import Icon from "./ui-icon";
+import { newsFeedUrl, usePublicNewsRefresh } from "./public-news-cache";
 import { useStoredIds, writeStoredIds } from "./use-stored-ids";
 
 const storageKey = "khupho-seen-posts";
@@ -17,10 +19,10 @@ const dateFormat = new Intl.DateTimeFormat("vi-VN", {
 });
 
 export default function PublicNotifications({
-  initialPosts,
+  initial,
   onNavigate,
 }: {
-  initialPosts: LatestPost[] | null | undefined;
+  initial: PublicContentSnapshot<LatestPostsPage> | null | undefined;
   onNavigate?: () => void;
 }) {
   const [open, setOpen] = useState(false);
@@ -30,22 +32,9 @@ export default function PublicNotifications({
   const rootRef = useRef<HTMLDivElement>(null);
   const buttonRef = useRef<HTMLButtonElement>(null);
 
-  const posts = fetchedPosts ?? initialPosts ?? [];
+  const posts = fetchedPosts ?? initial?.data.posts ?? [];
 
-  useEffect(() => {
-    let active = true;
-    fetch("/api/public/news/posts?page=1", { cache: "no-store" })
-      .then((res) => (res.ok ? res.json() : null))
-      .then((data: { posts?: LatestPost[] } | LatestPost[] | null) => {
-        if (!active || !data) return;
-        const list = Array.isArray(data) ? data : data.posts;
-        if (Array.isArray(list)) setFetchedPosts(list);
-      })
-      .catch(() => undefined);
-    return () => {
-      active = false;
-    };
-  }, [open]);
+  usePublicNewsRefresh(newsFeedUrl(1), initial, (data) => setFetchedPosts(data.posts));
 
   useEffect(() => {
     if (!open) return;

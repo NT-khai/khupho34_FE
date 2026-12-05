@@ -1,7 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { Suspense } from "react";
-import { getLatestNews, getNewsCategories } from "../news-api";
+import { getLatestNews, getNewsCategories } from "../public-content-server";
 import HomeClock from "./home-clock";
 import Menu from "./menu";
 
@@ -10,7 +10,7 @@ async function NewsMenu() {
     getNewsCategories(),
     getLatestNews(1),
   ]);
-  return <Menu categories={categories} latestPosts={latestPostsPage?.posts} />;
+  return <Menu categories={categories} latestPosts={latestPostsPage} />;
 }
 
 export default function Header() {

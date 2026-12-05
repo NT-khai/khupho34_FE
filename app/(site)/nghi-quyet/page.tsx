@@ -3,7 +3,7 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { NewsMessage } from "@/app/components/news-list";
 import Icon from "@/app/components/ui-icon";
-import { getPublicResolutions } from "@/app/news-api";
+import { getPublicResolutions } from "@/app/public-content-server";
 import ResolutionsView from "./resolutions-view";
 
 export const metadata: Metadata = {

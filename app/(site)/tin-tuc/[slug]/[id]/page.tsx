@@ -3,7 +3,8 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { NewsMessage } from "@/app/components/news-list";
 import PostArticle from "@/app/components/post-article";
-import { getNewsPost, newsCategoryHref, newsImageSrc } from "@/app/news-api";
+import { newsCategoryHref, newsImageSrc } from "@/app/news-api";
+import { getNewsPost } from "@/app/public-content-server";
 import PostFooter from "./post-footer";
 
 type NewsPostPageProps = PageProps<"/tin-tuc/[slug]/[id]">;
@@ -43,7 +44,6 @@ export default async function NewsPostPage({ params }: NewsPostPageProps) {
           postId={post.id}
           createdAt={post.publishedAt || post.createdAt}
           initialLikesCount={post.likesCount}
-          initialComments={post.comments}
         />
       </PostArticle>
     </div>

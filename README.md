@@ -78,6 +78,27 @@ You can check out [the Next.js GitHub repository](https://github.com/vercel/next
 
 ## Deployment
 
+### Request limits
+
+Use `npm run build` and `npm start` on the self-hosted frontend. The Node entry
+point supplies Proxy with the socket IP and ends HTML and page-navigation
+responses after five seconds. It returns 504 if the response has not started,
+and closes the stream if rendering has already started. API transfers and
+static assets keep their existing timeouts.
+
+Proxy applies per-IP limits to requests, writes, and login attempts. Excess
+requests receive 429 with `Retry-After`. The counters are held in each frontend
+process. Use ingress rate limiting or DDoS protection in front of the frontend
+and any publicly reachable API origin for limits shared across instances and
+protection against traffic that can saturate the connection to the server.
+
+When the frontend sits behind an ingress, set `TRUSTED_CLIENT_IP_HEADER` to the
+name of the single-IP header the ingress overwrites on every request. Keep the
+frontend origin private when enabling this setting. Otherwise Proxy uses the
+socket IP, which is shared by users reaching the frontend through the same
+ingress. The production deadline and socket-based tracking require this repo's
+`npm start` entry point.
+
 ### GitHub Actions
 
 The [frontend workflow](.github/workflows/ci-cd.yml) installs dependencies
