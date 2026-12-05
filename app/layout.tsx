@@ -8,7 +8,7 @@ export const metadata: Metadata = {
   title: "Khu phố 34 | Phường Thủ Đức",
   description:
     "Thông tin khu phố, hướng dẫn thủ tục và kết nối cộng đồng tại Khu phố 34, phường Thủ Đức.",
-  icons: { icon: "/logo.webp" },
+  icons: { icon: { url: "/logo.webp", type: "image/webp" } },
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
