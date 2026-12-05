@@ -43,6 +43,15 @@
     padding-inline: .88rem;
   }
 
+  .sidebar .brand {
+    min-height: 48px;
+    padding-inline: .25rem;
+  }
+
+  .sidebar .brandLogo { width: 40px; height: 40px; }
+  .sidebar:is(:hover, :has(:focus-visible)) .brand { padding-inline: .6rem; }
+  .sidebar:is(:hover, :has(:focus-visible)) .brandLogo { width: 48px; height: 48px; }
+
   .navLabel { opacity: 0; white-space: nowrap; }
   .sidebar:is(:hover, :has(:focus-visible)) .navLabel { opacity: 1; }
 }

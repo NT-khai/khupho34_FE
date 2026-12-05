@@ -8,6 +8,7 @@ import Icon from "@/app/components/ui-icon";
 import { showToast } from "@/app/components/toast";
 import ThemeToggle from "@/app/components/theme-toggle";
 import forms from "@/app/components/forms.module.css";
+import adminLogo from "@/public/logo.webp";
 import { PAGE_TIMEOUT_MS } from "../../request-policy.mjs";
 import {
   adminLoginHref,
@@ -107,7 +108,13 @@ export default function AdminShell({ children }: { children: ReactNode }) {
         <aside className={styles.sidebar}>
           <div className={styles.sidebarHeader}>
             <Link href="/admin" className={styles.brand} aria-label="Tổng quan quản trị Khu phố 34">
-              <Image src="/logo.webp" width={24} height={24} alt="" className={styles.brandLogo} />
+              <Image
+                src={adminLogo}
+                width={48}
+                height={48}
+                alt=""
+                className={styles.brandLogo}
+              />
               <span className={styles.navLabel}>Khu phố 34</span>
             </Link>
             <button
